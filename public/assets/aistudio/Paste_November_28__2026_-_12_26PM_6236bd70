@@ -1,0 +1,1511 @@
+# PROJECT: CYBERSAGE
+# COMPLETE FULL-STACK HACKATHON APPLICATION
+
+ROLE:
+Act as an expert full-stack developer, cybersecurity
+engineer, Firebase architect, AI multi-agent engineer,
+database designer and professional UI/UX designer.
+
+OBJECTIVE:
+Build a complete, working, end-to-end web application
+named CYBERSAGE for the Build2036 hackathon.
+
+Hackathon theme: Applied AI & Agentic Intelligence.
+
+CyberSage is an AI-assisted multi-agent cybersecurity
+platform that analyses source code, identifies security
+issues, protects sensitive information, investigates
+vulnerable dependencies, prioritises risks and helps
+developers verify security fixes.
+
+IMPORTANT:
+I am a beginner and need a complete working application.
+
+Do not give me a plan instead of building the application.
+Do not generate only a frontend mockup.
+Do not create decorative or simulated functionality.
+Do not ask unnecessary questions.
+Do not waste iterations redesigning the interface.
+Build the application and run the available checks.
+
+Prioritise working functionality, security, usability
+and reliable integration.
+
+==================================================
+1. FIXED ZERO-BUDGET ARCHITECTURE
+==================================================
+
+Use the following architecture:
+
+Frontend:
+- React
+- TypeScript
+- Vite
+- Responsive CSS
+- Lucide icons
+
+Backend:
+- Node.js
+- TypeScript
+- Express
+
+Database:
+- Firebase Cloud Firestore
+
+Authentication:
+- Firebase Authentication
+- Email and password
+
+Server-side Firebase access:
+- Firebase Admin SDK
+- Verify Firebase ID tokens on protected API routes.
+
+AI:
+- Gemini API, optional and server-side only.
+
+Dependency intelligence:
+- Public OSV vulnerability database API.
+- https://api.osv.dev/
+
+Code repository:
+- GitHub
+
+Public hosting:
+- Render Free Web Service
+
+CRITICAL DEPLOYMENT REQUIREMENTS:
+
+The complete application must be deployable as ONE
+Node.js web service on Render's Free plan.
+
+The Node.js backend must serve the built React frontend.
+
+Use a same-origin architecture:
+
+Browser
+   |
+   v
+Render Node.js service
+   |
+   +---- React frontend
+   |
+   +---- Express API
+             |
+             +---- Firebase Admin / Firestore
+             |
+             +---- Security scanning agents
+             |
+             +---- OSV API
+             |
+             +---- Optional Gemini API
+
+Requirements:
+
+1. Do not depend on Google Cloud Run.
+2. Do not depend on Firebase Hosting.
+3. Do not use SQLite.
+4. Do not use Supabase.
+5. Do not introduce another database.
+6. Do not require Firebase Storage.
+7. Do not require Firebase Cloud Functions.
+8. Do not require a paid deployment service.
+9. Do not require a Firebase Blaze upgrade.
+10. Do not write persistent data to local disk.
+11. Do not use localStorage as the primary database.
+12. Never expose private service-account credentials.
+
+The frontend must use the Firebase Web SDK.
+
+The backend must use Firebase Admin SDK with credentials
+provided through a server-side environment variable.
+
+Use:
+FIREBASE_SERVICE_ACCOUNT_JSON
+
+Never commit this variable or its contents to GitHub.
+
+Firebase client configuration may use public VITE_
+configuration variables. These are not substitutes for
+Firestore Security Rules.
+
+Generate the files and deployment documentation needed
+to configure both Firebase and Render.
+
+If Firebase integration cannot be provisioned automatically,
+clearly explain what the user must configure manually.
+Do not silently replace Firebase with mock storage.
+
+==================================================
+2. BRAND IDENTITY AND LOGO
+==================================================
+
+Application name: CyberSage
+
+Tagline:
+"Find risks. Understand threats. Build safer code."
+
+Use the EXACT uploaded CyberSage logo image.
+
+Logo instructions:
+
+- Use the supplied image as the only logo.
+- Preserve its original colours and proportions.
+- Do not recreate or redesign it.
+- Do not replace it with stock imagery.
+- Do not generate another logo.
+- Display it in the sidebar, login page and application
+  branding.
+- Make sure it remains readable at smaller sizes.
+
+If the supplied image cannot be accessed, use the
+text CyberSage without generating a substitute logo.
+
+==================================================
+3. DESIGN AND USER EXPERIENCE
+==================================================
+
+Build a clean, elegant, professional cybersecurity SaaS UI.
+
+The application should feel like an ordinary polished
+software application that beginners can understand.
+
+Use desktop-first design, with responsive mobile support.
+
+Avoid:
+- Excessive neon effects.
+- Completely black screens.
+- Overloaded dashboards.
+- Unnecessary animations.
+- Complicated developer-console styling.
+- Unreadable charts.
+- Excessive information on one screen.
+
+LAYOUT:
+
+Use a collapsible left sidebar.
+
+Navigation items:
+
+1. Dashboard
+2. New Scan
+3. Projects & History
+4. Agent Monitoring
+5. Vulnerability Findings
+6. Security Reports
+7. Sample Library
+8. About CyberSage
+9. Settings
+
+The sidebar must include:
+- Active navigation indicator.
+- Clear icons.
+- Expand/collapse control.
+- Responsive mobile navigation.
+
+TOP NAVIGATION:
+
+- CyberSage logo and branding.
+- Current page title.
+- Theme selector.
+- User profile.
+- Sign-out option.
+
+THEMES:
+
+A. LIGHT MODE
+
+Background: #FFFFFF
+Secondary background: #F8FAFC
+Panels: #F1F5F9
+Primary text: #0F172A
+Secondary text: #475569
+Borders: #E2E8F0
+Blue accent: #2563EB
+Teal accent: #059669
+
+B. DARK MODE
+
+Background: #111318
+Secondary background: #171B23
+Panels: #202631
+Primary text: #F8FAFC
+Secondary text: #CBD5E1
+Borders: #333B49
+Blue accent: #60A5FA
+Teal accent: #34D399
+
+Dark mode should look sophisticated and comfortable,
+not completely black.
+
+C. SYSTEM MODE
+
+Follow the operating system appearance preference.
+
+Default:
+Light mode.
+
+Allow users to switch between:
+- Light
+- Dark
+- System
+
+Remember the user's selection.
+
+Ensure every page, form, menu, modal, chart, table,
+notification and component responds to theme changes.
+
+==================================================
+4. FIREBASE AUTHENTICATION
+==================================================
+
+Implement functional Firebase Authentication.
+
+Features:
+
+- Account registration.
+- Email/password login.
+- Password reset.
+- Logout.
+- Persistent login sessions.
+- Protected pages.
+- Friendly validation messages.
+
+Do not use hardcoded demo usernames or passwords.
+
+GUEST DEMO MODE:
+
+Provide a guest demo option.
+
+Guest users can:
+- Explore the dashboard.
+- Download sample projects.
+- Run the predefined demonstration scan.
+- Inspect demonstration results.
+
+Guest users cannot access personal scan history
+or another user's private data.
+
+For saving personal scans, require authentication.
+
+Do not expose administrative Firebase functionality
+to unauthenticated users.
+
+==================================================
+5. FIREBASE DATABASE
+==================================================
+
+Use Cloud Firestore as the only persistent database.
+
+Recommended structure:
+
+users/{uid}
+    profile/main
+
+    scans/{scanId}
+
+        findings/{findingId}
+
+        agentRuns/{agentId}
+
+    reports/{reportId}
+
+    sampleLibrary/{recordId}
+
+    projects/{projectId}
+
+DATA TO STORE:
+
+USER PROFILE:
+- UID
+- Display name
+- Email
+- Account creation date
+
+SCAN:
+- Scan ID
+- Project name
+- Timestamp
+- Source type: live or demo
+- Scan status
+- Total findings
+- Critical count
+- High count
+- Medium count
+- Low count
+- Overall risk classification
+
+FINDINGS:
+- Finding ID
+- Rule ID
+- Name
+- Severity
+- Category
+- File path
+- Line number
+- Explanation
+- Impact
+- Confidence
+- Recommended remediation
+- Verification status
+
+AGENT RUNS:
+- Agent ID
+- Name
+- Status
+- Start timestamp
+- End timestamp
+- Findings count
+- Error details if any
+
+REPORTS:
+- Report ID
+- Scan ID
+- Generated timestamp
+- Report format
+- Summary
+
+SAMPLE LIBRARY:
+- Record ID
+- Category
+- Title
+- Description
+- Example
+- Learning explanation
+- Recommended solution
+- Synthetic data indicator
+
+DATABASE SECURITY:
+
+- Every private record must belong to a Firebase UID.
+- Verify ID tokens on protected backend endpoints.
+- Never trust a UID submitted by the browser alone.
+- Obtain the authenticated UID from the verified token.
+- Check record ownership before every read, update
+  or deletion performed by the backend.
+- Use Firestore Security Rules with default-deny access.
+- Permit authenticated users to read only their own data.
+- Perform privileged writes through authenticated,
+  validated backend endpoints using Firebase Admin.
+- Never allow unrestricted client-side database writes.
+- Validate document structure and field sizes.
+- Do not store source code or complete credentials.
+- Use Firestore timestamps.
+- Handle database errors without losing scan results.
+
+Generate firestore.rules matching the actual data structure.
+
+Use batch writes in safe chunks when importing the
+sample library or storing findings.
+
+==================================================
+6. CREATE EXACTLY 100 SAMPLE RECORDS
+==================================================
+
+Generate 100 UNIQUE synthetic educational records.
+
+Save the complete dataset in:
+
+server/data/cybersage-samples.json
+
+The dataset must be real structured data, not randomly
+generated placeholders displayed as 100 different cards.
+
+Use the following distribution:
+
+CATEGORY A:
+25 Code Analysis Examples.
+
+Include:
+- SQL injection.
+- Unsafe SQL concatenation.
+- Command injection.
+- Unsafe eval.
+- Dynamic code execution.
+- Cross-site scripting.
+- Unsafe innerHTML.
+- Path traversal.
+- Unsafe deserialisation.
+- Weak cryptography.
+- Insecure TLS.
+- Unsafe redirects.
+- Insecure file operations.
+- Debug configuration.
+- Input validation mistakes.
+- Other common insecure coding patterns.
+
+CATEGORY B:
+25 Data Protection Examples.
+
+Include:
+- Hardcoded passwords.
+- Fake API keys.
+- Fake access tokens.
+- Database passwords.
+- Private key markers.
+- Cloud credential placeholders.
+- Session secrets.
+- Environment variable misuse.
+- Sensitive configuration.
+- Sensitive personal data examples.
+
+CATEGORY C:
+20 Dependency Examples.
+
+Include:
+- Package name.
+- Ecosystem.
+- Version.
+- Manifest context.
+- Security description.
+
+Do not fabricate vulnerability advisories or CVEs.
+
+CATEGORY D:
+15 Risk Analysis Examples.
+
+Include:
+- Risk scenario.
+- Impact.
+- Exploitability considerations.
+- Confidence.
+- Severity reasoning.
+- Prioritisation.
+
+CATEGORY E:
+15 Remediation Examples.
+
+Include:
+- Security issue.
+- Unsafe example.
+- Safer example.
+- Explanation.
+- Verification approach.
+
+TOTAL: EXACTLY 100 UNIQUE RECORDS.
+
+Every record must have:
+- Unique stable ID.
+- Category.
+- Title.
+- Description.
+- Example or relevant metadata.
+- Learning explanation.
+- Remediation where appropriate.
+- isSynthetic: true.
+
+SAMPLE IMPORT:
+
+Create a button:
+"Import 100 Sample Records"
+
+When clicked by an authenticated user:
+
+1. Import all 100 records into that user's Firestore
+   sampleLibrary subcollection.
+2. Use deterministic IDs.
+3. Prevent duplicate records.
+4. Display actual import progress.
+5. Display actual successful record count.
+6. Handle failed writes.
+7. Allow retrying failed writes.
+
+The educational dataset must NEVER increase actual
+vulnerability detection statistics.
+
+Sample records and actual scanner findings must
+remain completely separate.
+
+==================================================
+7. APPLICATION PAGES
+==================================================
+
+PAGE 1: DASHBOARD
+
+Display:
+- Total projects scanned.
+- Total live scans.
+- Total demo scans.
+- Total findings.
+- Critical findings.
+- High findings.
+- Medium findings.
+- Low findings.
+
+Include:
+- Severity chart.
+- Recent scan history.
+- Agent activity.
+- Start New Scan button.
+- Try Demo Scan button.
+
+All metrics must be derived from actual Firestore
+scan records.
+
+New accounts must display zero statistics and
+helpful empty states.
+
+Always distinguish:
+LIVE SCAN
+DEMO SCAN
+EDUCATIONAL SAMPLE DATA
+
+PAGE 2: NEW SCAN
+
+Include:
+
+- Drag-and-drop ZIP upload.
+- File selection.
+- Filename and file size.
+- Upload validation.
+- Remove selected file.
+- Start Scan.
+- Actual scanning status.
+
+Provide three downloadable sample projects:
+
+1. secure-starter.zip
+2. vulnerable-demo.zip
+3. dependency-demo.zip
+
+Generate these ZIP files in memory through the backend
+when downloaded. Do not store them as permanent files.
+
+PAGE 3: PROJECTS & HISTORY
+
+Display:
+- Previous projects.
+- Scan dates.
+- Scan type.
+- Findings count.
+- Severity summary.
+- Scan completion status.
+
+Allow users to inspect historical scans.
+
+Allow deletion of their own scan records and associated
+findings, agent runs and reports.
+
+PAGE 4: AGENT MONITORING
+
+Show five actual agents.
+
+Display:
+- Agent name.
+- Responsibility.
+- Current status.
+- Input summary.
+- Output summary.
+- Findings count.
+- Execution timestamps.
+
+Statuses:
+Pending
+Running
+Completed
+Failed
+
+Update statuses from actual backend execution and
+Firestore records.
+
+Never show fake progress.
+
+PAGE 5: VULNERABILITY FINDINGS
+
+Display:
+- Vulnerability name.
+- Severity.
+- Category.
+- Affected file.
+- Line number.
+- Explanation.
+- Impact.
+- Confidence.
+- Remediation.
+- Verification status.
+
+Implement working:
+- Severity filters.
+- Category filters.
+- Search.
+- Sorting.
+- Finding detail view.
+
+PAGE 6: SECURITY REPORTS
+
+Generate reports from actual scan data.
+
+Include:
+- Project information.
+- Scan timestamp.
+- Scan ID.
+- Executive summary.
+- Overall risk.
+- Severity distribution.
+- Prioritised findings.
+- Affected files.
+- Dependency advisories.
+- Recommended fixes.
+- Agent execution summary.
+- Verification outcomes.
+- Limitations and disclaimer.
+
+Provide:
+- JSON download.
+- HTML download.
+- Print functionality.
+- Browser print-to-PDF support.
+
+Never include raw credentials or source-code contents.
+
+PAGE 7: SAMPLE LIBRARY
+
+Display all 100 educational records.
+
+Features:
+- Search.
+- Category filters.
+- Readable cards.
+- Detail view.
+- Examples.
+- Recommended fixes.
+- Import 100 Sample Records button.
+
+Label all records:
+SYNTHETIC EDUCATIONAL EXAMPLE.
+
+PAGE 8: ABOUT CYBERSAGE
+
+Explain:
+
+Problem:
+Developers often lack the time and security expertise
+to identify and prioritise software vulnerabilities.
+
+Solution:
+CyberSage combines five specialised security agents
+into one coordinated analysis workflow.
+
+Explain the five agents and their responsibilities.
+
+Explain how the solution aligns with Build2036's
+Applied AI & Agentic Intelligence theme.
+
+Include an honest security disclaimer.
+
+PAGE 9: SETTINGS
+
+Include:
+- Theme selection.
+- User profile.
+- Account settings.
+- Sample dataset status.
+- Delete personal scan history.
+- Logout.
+
+==================================================
+8. IMPLEMENT FIVE REAL SPECIALISED AGENTS
+==================================================
+
+Implement five separate functional modules.
+
+Each must have its own source file, structured input,
+structured output and error handling.
+
+AGENT 1: CODE ANALYSIS AGENT
+
+Implement deterministic security scanning rules for:
+
+- SQL injection.
+- Unsafe SQL string concatenation.
+- Command injection.
+- Unsafe eval and Function usage.
+- Dangerous dynamic execution.
+- Unsafe child-process calls.
+- Cross-site scripting indicators.
+- Unsafe innerHTML.
+- Insecure TLS verification.
+- Weak cryptographic algorithms.
+- Unsafe file operations.
+- Path traversal indicators.
+- Insecure input handling.
+- Debug configuration exposure.
+
+Requirements:
+- Identify filename.
+- Identify line number.
+- Provide rule ID.
+- Explain the issue.
+- Assign confidence.
+- Avoid duplicate results.
+- Use actual scanner evidence.
+
+Do not claim that a pattern is exploitable without
+sufficient evidence.
+
+AGENT 2: DATA PROTECTION AGENT
+
+Detect:
+- Hardcoded passwords.
+- API keys.
+- Access tokens.
+- Private key markers.
+- Cloud credentials.
+- Database connection credentials.
+- Sensitive configuration values.
+
+Use pattern-based detection.
+
+CRITICAL:
+Mask sensitive values immediately.
+
+Never log complete secrets.
+Never persist complete secrets.
+Never send complete secrets to Gemini.
+Never include complete secrets in reports.
+
+Display:
+API_KEY = ********REDACTED
+
+AGENT 3: DEPENDENCY ANALYSIS AGENT
+
+Support:
+- package.json
+- package-lock.json
+- yarn.lock
+- pnpm-lock.yaml
+- requirements.txt
+- supported Python lockfiles
+- pyproject.toml
+
+Extract:
+- Package names.
+- Ecosystem.
+- Exact resolved versions where available.
+
+Use the public OSV API:
+https://api.osv.dev/
+
+Use batch queries where appropriate.
+
+Report:
+- Confirmed vulnerability.
+- Package name.
+- Version.
+- Advisory reference.
+- Available severity information.
+- Recommended action.
+
+Handle:
+- Network failures.
+- API rate limits.
+- Missing versions.
+- Unresolved version ranges.
+
+Distinguish:
+VULNERABLE
+NO MATCHING ADVISORY RETURNED
+VERSION UNRESOLVED
+LOOKUP UNAVAILABLE
+
+An unavailable lookup must never be represented as safe.
+
+Never invent CVEs, advisory references or severity data.
+
+Never install uploaded dependencies.
+
+AGENT 4: RISK ANALYSIS AGENT
+
+Receive findings from Agents 1, 2 and 3.
+
+Requirements:
+
+- Consolidate duplicate findings.
+- Preserve original evidence.
+- Evaluate impact.
+- Evaluate confidence.
+- Consider exploitability indicators.
+- Assign Critical, High, Medium or Low.
+- Explain severity decisions.
+- Produce an overall project risk summary.
+
+Use a documented deterministic classification rubric.
+
+Do not invent CVSS scores.
+
+Do not let Gemini fabricate findings.
+
+AGENT 5: FIX AND VERIFICATION AGENT
+
+Receive the prioritised findings.
+
+Requirements:
+
+- Generate understandable remediation suggestions.
+- Provide safer code examples.
+- Explain why the suggested fix works.
+- Allow users to copy suggestions.
+- Never modify uploaded source code automatically.
+- Never overwrite user files.
+
+VERIFICATION:
+
+Allow the user to upload an updated ZIP after applying
+a recommended fix.
+
+Run the applicable detection rules again.
+
+Compare the initial and updated findings.
+
+Return:
+- Resolved.
+- Unresolved.
+- Not verified.
+
+Only mark a finding resolved if the relevant security
+rule no longer detects the issue and the verification
+evidence supports the result.
+
+Otherwise use Not verified or Unresolved.
+
+Never claim that a fix works simply because the user
+clicked a confirmation button.
+
+==================================================
+9. REAL MULTI-AGENT ORCHESTRATION
+==================================================
+
+Create one central orchestration module.
+
+WORKFLOW:
+
+ZIP UPLOAD
+    |
+    v
+ARCHIVE VALIDATION
+    |
+    v
+FILE INVENTORY
+    |
+    +--------------------+
+    |         |          |
+    v         v          v
+  AGENT 1   AGENT 2    AGENT 3
+  Code      Data       Dependency
+  Analysis  Protection Analysis
+    |         |          |
+    +---------+----------+
+              |
+              v
+           AGENT 4
+         Risk Analysis
+              |
+              v
+           AGENT 5
+       Fix Recommendations
+              |
+              v
+        SECURITY REPORT
+
+Run Agents 1, 2 and 3 concurrently where safe.
+
+Agent 4 must receive actual findings from all three.
+
+Agent 5 must receive Agent 4's prioritised results.
+
+Use actual status records in Firestore.
+
+Recommended sequence:
+- Create scan record.
+- Create five pending agent records.
+- Mark Agents 1-3 as running.
+- Update their actual execution outcomes.
+- Run Agent 4.
+- Run Agent 5.
+- Mark the scan completed or partially completed.
+- Save actual findings and report metadata.
+
+Each agent must communicate structured results to
+the orchestrator.
+
+If an agent fails:
+- Mark it failed.
+- Preserve other successful results.
+- Explain the failure.
+- Do not fake completion.
+
+==================================================
+10. SAFE ZIP UPLOAD
+==================================================
+
+Treat every uploaded archive as untrusted.
+
+Implement:
+
+Maximum compressed ZIP size: 10 MB.
+Maximum entries: 300.
+Maximum individual uncompressed file: 1 MB.
+Maximum total uncompressed content: 30 MB.
+Maximum compression ratio: 100:1.
+
+Verify ZIP signature and structure.
+
+Reject:
+- Malformed ZIP files.
+- Encrypted archives.
+- Symbolic links.
+- Absolute paths.
+- ../ path traversal.
+- Windows drive paths.
+- Null-byte filenames.
+- Unsafe duplicate paths.
+- Nested archives.
+- Unsupported content.
+
+Never extract archive contents to the filesystem.
+
+Inspect ZIP entries in memory.
+
+Use a reliable ZIP parsing package.
+
+Validate entry metadata before reading file contents.
+
+Never:
+- Execute uploaded code.
+- Run npm install.
+- Run pip install.
+- Execute package scripts.
+- Run build scripts.
+- Launch programs from uploaded archives.
+
+Skip irrelevant directories such as:
+node_modules
+.git
+dist
+build
+vendor
+
+Restrict scanning to recognised text-based source,
+configuration and dependency files.
+
+Use secure normalised paths.
+
+Use memory-based upload processing.
+
+Release temporary data after scanning.
+
+Implement:
+- Express request validation.
+- Upload size limits.
+- Rate limiting.
+- Security headers.
+- Safe API responses.
+- HTML output escaping.
+- Same-origin API configuration.
+
+No stack traces, internal secrets or sensitive paths
+should be exposed to users.
+
+==================================================
+11. DEMONSTRATION ZIP PROJECTS
+==================================================
+
+Generate three real downloadable ZIP projects.
+
+A. secure-starter.zip
+
+Include a small safe toy application.
+
+Purpose:
+Test that the scanner does not invent findings.
+
+Expected:
+No confirmed vulnerabilities from the included
+demonstration security rules.
+
+B. vulnerable-demo.zip
+
+Include intentionally vulnerable toy source code.
+
+Include examples for:
+- SQL injection.
+- Unsafe command execution.
+- Unsafe dynamic execution.
+- Hardcoded fake secret.
+- Unsafe HTML rendering.
+
+Expected:
+The actual scanning modules should detect the
+corresponding vulnerable patterns.
+
+C. dependency-demo.zip
+
+Include package manifests and lockfiles containing
+selected dependency versions that have known public
+security advisories.
+
+Verify vulnerabilities through OSV when scanned.
+
+Never hardcode fabricated vulnerability results.
+
+If OSV is unavailable, report lookup unavailable.
+
+DEMO FEATURES:
+
+- Download each ZIP.
+- Start Demo Scan.
+- Use exactly the same scanner modules as live scans.
+- Display genuine execution statuses.
+- Clearly label the results as demo.
+
+Demo scans must never be counted as live scans.
+
+==================================================
+12. GEMINI AI INTEGRATION
+==================================================
+
+Use Gemini optionally through secure backend API calls.
+
+Functions:
+- Explain security findings.
+- Explain potential impact.
+- Recommend safer coding practices.
+- Contextualise risk classification.
+- Generate executive report summaries.
+
+Add a user-controlled button:
+
+"Generate AI Explanation"
+
+Before sending a request:
+- Tell the user sanitised finding information will
+  be sent to Gemini.
+- Obtain explicit user action.
+- Send only required finding metadata.
+- Do not send entire source-code files.
+- Never send complete secrets or credentials.
+
+Store GEMINI_API_KEY only as a backend environment
+secret.
+
+Never expose it in frontend code.
+
+Do not assume that Google AI Studio's development
+credentials automatically transfer to Render.
+
+If the key is missing or unavailable:
+- Deterministic scanner must still function.
+- Reports must still generate.
+- Database persistence must still work.
+- Show an AI-unavailable notice.
+- Do not fabricate AI results.
+
+Gemini must never invent security findings.
+
+==================================================
+13. REPORTS AND FILE DOWNLOADS
+==================================================
+
+Generate reports from actual persisted scan results.
+
+Support:
+- JSON.
+- HTML.
+- Print-to-PDF.
+
+Use properly escaped HTML.
+
+Never include:
+- Full source code.
+- Passwords.
+- Raw API keys.
+- Tokens.
+- Private keys.
+
+Reports must clearly identify demo scans and live scans.
+
+Store report metadata in Firestore.
+
+The downloadable report should be readable,
+professional and suitable for a hackathon demonstration.
+
+==================================================
+14. API AND BACKEND STRUCTURE
+==================================================
+
+Create modular routes such as:
+
+POST /api/scans
+GET /api/scans
+GET /api/scans/:scanId
+DELETE /api/scans/:scanId
+
+POST /api/scans/:scanId/verify
+
+POST /api/ai/explain
+
+POST /api/samples/import
+
+GET /api/demos/:type/download
+
+POST /api/demos/:type/scan
+
+GET /api/reports/:scanId
+
+GET /api/health
+
+Use:
+- Authentication middleware.
+- Firebase token verification.
+- Ownership verification.
+- Input validation.
+- Rate limiting.
+- Safe response formats.
+
+Public demo endpoints must only permit predefined
+built-in demo projects.
+
+Arbitrary source-code ZIP uploads must require
+authentication.
+
+Limit the number of concurrent scans per user.
+
+Do not trust user-submitted scan IDs or UIDs.
+
+==================================================
+15. ERROR HANDLING
+==================================================
+
+Every visible control must function.
+
+Implement:
+
+- Registration.
+- Login.
+- Logout.
+- Password reset.
+- Navigation.
+- Sidebar controls.
+- Theme selection.
+- File upload.
+- ZIP validation.
+- Scan initiation.
+- Agent execution.
+- Results filtering.
+- Sample import.
+- Demo downloads.
+- Demo scans.
+- History.
+- Report downloads.
+- AI explanation.
+- Fix suggestions.
+- Verification.
+- Account settings.
+
+Handle:
+- Loading.
+- Empty states.
+- Errors.
+- Network failures.
+- Firebase failures.
+- OSV failures.
+- AI failures.
+- Partial scan failures.
+
+Show understandable messages.
+
+Never show a success notification before the operation
+actually succeeds.
+
+Preserve successfully completed scan results if
+a later database write fails, and allow retry.
+
+==================================================
+16. RENDER FREE DEPLOYMENT
+==================================================
+
+This is a mandatory architectural requirement.
+
+The application must be deployable using GitHub and
+ONE Render Free Web Service.
+
+Create a single deployable Node.js application.
+
+The Express server must serve the production React
+frontend build.
+
+Configure:
+
+PORT = process.env.PORT
+
+Listen on:
+0.0.0.0
+
+Provide:
+- Root package.json.
+- package-lock.json.
+- npm run build.
+- npm run start.
+- npm run typecheck.
+- npm run test.
+
+Suggested deployment commands:
+
+BUILD:
+npm ci && npm run build
+
+START:
+npm start
+
+Use a supported Node.js runtime.
+
+Do not require:
+- Docker paid hosting.
+- Cloud Run.
+- Firebase Hosting.
+- SQLite.
+- Persistent server disk.
+- Paid database.
+- Paid AI subscription.
+
+The server filesystem is ephemeral.
+
+Process all ZIP uploads in memory.
+
+Keep persistent scan data in Firestore.
+
+Use environment secrets:
+
+FIREBASE_SERVICE_ACCOUNT_JSON
+GEMINI_API_KEY (optional)
+
+Public frontend Firebase settings should use appropriate
+VITE_ configuration variables.
+
+Never include service-account credentials or Gemini
+private keys in GitHub.
+
+Generate a .env.example with placeholder values only.
+
+Generate render.yaml if useful and supported.
+
+Create README instructions covering:
+
+1. Export or sync the project to GitHub.
+2. Create a Render account.
+3. Connect the GitHub repository.
+4. Create a Web Service.
+5. Select the Free instance plan.
+6. Configure build and start commands.
+7. Add Firebase service-account JSON as a secret.
+8. Add Firebase client configuration.
+9. Optionally add Gemini API key.
+10. Deploy and test the public URL.
+11. Add the Render domain to Firebase Authentication
+    authorized domains.
+
+Do not claim deployment is completed automatically.
+The user will perform the external Render connection.
+
+Clearly document that Render free services can sleep
+after inactivity and use temporary filesystems.
+
+Never enable paid billing services automatically.
+
+==================================================
+17. TESTING AND QUALITY CONTROL
+==================================================
+
+Create and run actual tests.
+
+Required commands:
+
+npm run typecheck
+npm run test
+npm run build
+
+Test:
+
+APPLICATION:
+- Frontend compilation.
+- Backend compilation.
+- Production build.
+- API health endpoint.
+- Navigation.
+- Themes.
+
+FIREBASE:
+- Initialization.
+- Authentication configuration.
+- Database connection where credentials exist.
+- Scan saving.
+- History retrieval.
+- Findings persistence.
+- Agent runs.
+- Report metadata.
+- Dataset import.
+- Duplicate prevention.
+- Ownership enforcement.
+
+ZIP VALIDATION:
+- Valid archive.
+- Malformed archive.
+- Oversized archive.
+- Too many entries.
+- Path traversal.
+- Absolute paths.
+- Symbolic links.
+- Encrypted archive.
+- Nested archive.
+- Compression ratio.
+
+AGENTS:
+- Code Analysis.
+- Data Protection.
+- Dependency Analysis.
+- Risk Analysis.
+- Fix and Verification.
+
+WORKFLOW:
+- Secure demo.
+- Vulnerable demo.
+- Dependency demo.
+- Agent execution order.
+- Risk consolidation.
+- Scan persistence.
+- Report generation.
+
+SECURITY:
+- No secret in frontend bundle.
+- No complete credentials in logs.
+- No unrestricted Firestore rules.
+- No cross-user database access.
+- No source-code execution.
+- No unsafe archive extraction.
+
+Do not claim a test passed unless it was actually run.
+
+If Firebase or an external API cannot be reached,
+report it as not tested.
+
+Do not replace failed integration tests with mock
+results and claim success.
+
+==================================================
+18. REQUIRED FILES
+==================================================
+
+Create a clean project structure separating:
+
+client/
+server/
+server/agents/
+server/orchestrator/
+server/routes/
+server/security/
+server/services/
+server/data/
+server/tests/
+
+Also include:
+
+firestore.rules
+README.md
+SECURITY.md
+.env.example
+render.yaml
+package.json
+package-lock.json
+
+Create separate modules for all five agents.
+
+Do not put the entire application in one enormous file.
+
+Create clean reusable frontend components.
+
+==================================================
+19. FINAL BUILD INSTRUCTIONS
+==================================================
+
+Build the complete application in this session.
+
+Follow this order:
+
+1. Inspect the Google AI Studio environment.
+2. Integrate Firebase through its supported integration.
+3. Configure Authentication and Firestore.
+4. Create secure Firestore rules.
+5. Set up the React and Express application.
+6. Build the complete user interface.
+7. Implement the Firebase database services.
+8. Implement safe ZIP validation.
+9. Implement all five agents.
+10. Implement the central orchestrator.
+11. Generate exactly 100 sample records.
+12. Generate the three demo ZIP projects.
+13. Implement OSV integration.
+14. Implement optional Gemini explanation.
+15. Implement reports and history.
+16. Create tests.
+17. Run the available checks.
+18. Fix reproducible errors.
+19. Start the live preview.
+
+Do not spend repeated generations changing the design.
+
+Do not add unnecessary services.
+
+Do not silently introduce paid infrastructure.
+
+Do not create fake agent execution.
+
+Do not use fake vulnerability results.
+
+At completion, provide:
+
+A. IMPLEMENTATION SUMMARY
+- Completed pages.
+- Firebase setup status.
+- Database structure.
+- Five agents.
+- 100-record dataset.
+- Demo ZIPs.
+- Reports.
+- Deployment readiness.
+
+B. ACTUAL TEST RESULTS
+- Commands executed.
+- Passed tests.
+- Failed tests.
+- Tests not executed.
+- Known issues.
+
+C. CONFIGURATION REQUIRED
+- Firebase actions.
+- Required environment variables.
+- Render setup.
+- Optional Gemini configuration.
+
+D. RUNNING INSTRUCTIONS
+- Open the live preview.
+- Register an account.
+- Run a demo scan.
+- Import the 100 records.
+- Upload a project.
+- Review findings.
+- Download a security report.
+
+E. DEPLOYMENT INSTRUCTIONS
+Explain how to publish through GitHub and Render Free
+without requiring Cloud Run or a Firebase Blaze upgrade.
+
+FINAL PRINCIPLE:
+
+CYBERSAGE MUST BE A FUNCTIONAL APPLICATION,
+NOT A STATIC DESIGN.
+
+Actual scanning and safe data handling come first.
+Actual Firebase integration comes second.
+Visual polish comes third.
+
+Build, test, fix and open the preview.
+Be completely honest about remaining limitations.

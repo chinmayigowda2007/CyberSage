@@ -1,0 +1,1022 @@
+[
+  {
+    "recordId": "CS-SMP-A01",
+    "category": "A: Code Analysis",
+    "title": "SQL Injection via String Concatenation in Node.js",
+    "description": "Building an SQL query by concatenating user-supplied request parameters directly into the query string.",
+    "example": "const query = \"SELECT * FROM users WHERE email = '\" + req.body.email + \"'\";\ndb.query(query);",
+    "learningExplanation": "When user input is concatenated into SQL, an attacker can include SQL syntax such as quotes or boolean operators to alter the query logic and extract or modify unauthorized records.",
+    "recommendedSolution": "Use parameterized queries or prepared statements: db.query('SELECT * FROM users WHERE email = $1', [req.body.email]);",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A02",
+    "category": "A: Code Analysis",
+    "title": "Unsafe SQL Template Literal Interpolation",
+    "description": "Interpolating unvalidated route parameters into a template literal SQL statement.",
+    "example": "const sql = `DELETE FROM orders WHERE id = ${req.params.orderId}`;\nawait pool.query(sql);",
+    "learningExplanation": "Template literals look clean but behave identically to string concatenation when passed directly to a raw SQL driver without parameterization.",
+    "recommendedSolution": "Pass placeholders and parameter arrays separately: await pool.query('DELETE FROM orders WHERE id = $1', [req.params.orderId]);",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A03",
+    "category": "A: Code Analysis",
+    "title": "OS Command Injection via child_process.exec",
+    "description": "Passing user-controlled filenames into a shell command string executed by child_process.exec.",
+    "example": "import { exec } from 'child_process';\nexec('ls -la ' + req.query.dir, callback);",
+    "learningExplanation": "child_process.exec spawns a system shell. Characters like ;, &&, or backticks in user input allow arbitrary operating system commands to run.",
+    "recommendedSolution": "Avoid shell invocation by using execFile with an explicit argument array and strict allowlist validation.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A04",
+    "category": "A: Code Analysis",
+    "title": "Python subprocess.run with shell=True",
+    "description": "Executing formatted shell strings in Python using subprocess.run(..., shell=True).",
+    "example": "subprocess.run(f'ping -c 1 {host}', shell=True)",
+    "learningExplanation": "Enabling shell=True passes the formatted string through /bin/sh, letting crafted hostnames execute extra shell commands.",
+    "recommendedSolution": "Pass an argument list with shell=False (the default): subprocess.run(['ping', '-c', '1', validated_host], check=True)",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A05",
+    "category": "A: Code Analysis",
+    "title": "Dynamic Code Execution via eval()",
+    "description": "Evaluating user-supplied arithmetic or JSON expressions using JavaScript eval().",
+    "example": "const result = eval(req.body.formula);",
+    "learningExplanation": "eval() executes arbitrary JavaScript with full access to the application scope and Node.js modules, turning input parsing into remote code execution.",
+    "recommendedSolution": "Use JSON.parse() for data or a restricted mathematical expression parser library instead of eval().",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A06",
+    "category": "A: Code Analysis",
+    "title": "Dynamic Function Constructor Invocation",
+    "description": "Constructing executable functions at runtime from string input via new Function().",
+    "example": "const fn = new Function('ctx', userScript);\nfn(context);",
+    "learningExplanation": "new Function() compiles arbitrary JavaScript strings at runtime just like eval(), bypassing static analysis and exposing server or browser state.",
+    "recommendedSolution": "Replace dynamic code strings with declarative configuration objects or safe lookup tables.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A07",
+    "category": "A: Code Analysis",
+    "title": "DOM Cross-Site Scripting via innerHTML",
+    "description": "Assigning untrusted profile bio text directly to element.innerHTML.",
+    "example": "document.getElementById('bio').innerHTML = userProfile.bio;",
+    "learningExplanation": "Assigning HTML strings to innerHTML causes the browser to parse and execute embedded event handlers or scripts in the victim's session.",
+    "recommendedSolution": "Use element.textContent for plain text or sanitize rich HTML with a well-maintained sanitizer before rendering.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A08",
+    "category": "A: Code Analysis",
+    "title": "Unsafe React dangerouslySetInnerHTML Rendering",
+    "description": "Rendering unescaped API HTML content using React's dangerouslySetInnerHTML prop.",
+    "example": "<div dangerouslySetInnerHTML={{ __html: comment.body }} />",
+    "learningExplanation": "React escapes JSX text automatically, but dangerouslySetInnerHTML bypasses that protection and renders raw HTML/scripts directly.",
+    "recommendedSolution": "Render plain text directly as JSX children: <div>{comment.body}</div>, or strictly sanitize HTML first.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A09",
+    "category": "A: Code Analysis",
+    "title": "Stored XSS via document.write",
+    "description": "Writing unencoded query string data directly into the document stream using document.write().",
+    "example": "document.write('Welcome ' + new URLSearchParams(location.search).get('name'));",
+    "learningExplanation": "document.write injects unescaped markup directly into the DOM parser, enabling script injection via URL parameters.",
+    "recommendedSolution": "Create DOM nodes safely and assign text via textContent rather than using document.write().",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A10",
+    "category": "A: Code Analysis",
+    "title": "Path Traversal in Express File Download",
+    "description": "Serving files by joining a base directory with an unvalidated query parameter.",
+    "example": "const filePath = path.join(__dirname, 'uploads', req.query.file);\nres.sendFile(filePath);",
+    "learningExplanation": "Input containing ../ sequences can escape the intended uploads directory and read sensitive server files.",
+    "recommendedSolution": "Resolve the canonical path with path.resolve and verify it starts with baseDir + path.sep before reading.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A11",
+    "category": "A: Code Analysis",
+    "title": "Unconfined File Write via User Filename",
+    "description": "Writing uploaded content directly to disk using the client-supplied filename.",
+    "example": "fs.writeFileSync('./storage/' + req.body.filename, req.body.content);",
+    "learningExplanation": "Without filename normalization and directory confinement, attackers can overwrite application code or configuration files.",
+    "recommendedSolution": "Generate server-controlled UUID filenames or strip path separators and enforce strict directory boundary checks.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A12",
+    "category": "A: Code Analysis",
+    "title": "Unsafe Python Pickle Deserialisation",
+    "description": "Deserializing untrusted network bytes with Python's pickle.loads().",
+    "example": "session_data = pickle.loads(request.data)",
+    "learningExplanation": "The pickle format can invoke arbitrary Python callables during deserialization, leading to immediate code execution on untrusted payloads.",
+    "recommendedSolution": "Use JSON or a schema-validated data interchange format instead of pickle for untrusted data.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A13",
+    "category": "A: Code Analysis",
+    "title": "Unsafe PyYAML Deserialisation Without SafeLoader",
+    "description": "Loading YAML configuration from user input with yaml.load() and default loader.",
+    "example": "config = yaml.load(user_yaml_string, Loader=yaml.Loader)",
+    "learningExplanation": "Full YAML loaders support Python object tags that can instantiate arbitrary classes and execute code.",
+    "recommendedSolution": "Always use yaml.safe_load(user_yaml_string) when parsing untrusted YAML.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A14",
+    "category": "A: Code Analysis",
+    "title": "Weak Cryptographic Hash MD5 for Passwords",
+    "description": "Hashing user passwords with MD5 instead of an adaptive password hashing algorithm.",
+    "example": "const hash = crypto.createHash('md5').update(password).digest('hex');",
+    "learningExplanation": "MD5 is fast and cryptographically broken against collisions, making leaked password hashes trivial to crack offline.",
+    "recommendedSolution": "Use Argon2id, bcrypt, or scrypt with a unique per-user salt for password storage.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A15",
+    "category": "A: Code Analysis",
+    "title": "Weak SHA-1 Digest Used for Integrity Signatures",
+    "description": "Signing security tokens using SHA-1 instead of SHA-256 or stronger.",
+    "example": "const sig = crypto.createHmac('sha1', secret).update(payload).digest('hex');",
+    "learningExplanation": "SHA-1 has practical collision weaknesses and is deprecated for cryptographic integrity and digital signatures.",
+    "recommendedSolution": "Use SHA-256 or SHA-512: crypto.createHmac('sha256', secret).",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A16",
+    "category": "A: Code Analysis",
+    "title": "Predictable Token Generation Using Math.random()",
+    "description": "Generating password reset tokens with Math.random() instead of a CSPRNG.",
+    "example": "const resetToken = Math.random().toString(36).substring(2);",
+    "learningExplanation": "Math.random() is not cryptographically random; attackers can predict generated tokens and hijack accounts.",
+    "recommendedSolution": "Use crypto.randomBytes(32).toString('hex') or crypto.randomUUID().",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A17",
+    "category": "A: Code Analysis",
+    "title": "Disabled TLS Certificate Verification in Node.js",
+    "description": "Setting rejectUnauthorized: false on HTTPS requests or TLS sockets.",
+    "example": "const agent = new https.Agent({ rejectUnauthorized: false });",
+    "learningExplanation": "Disabling certificate verification exposes encrypted traffic to silent man-in-the-middle interception.",
+    "recommendedSolution": "Keep rejectUnauthorized: true and configure trusted custom CA certificates if communicating with internal services.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A18",
+    "category": "A: Code Analysis",
+    "title": "Global TLS Bypass via NODE_TLS_REJECT_UNAUTHORIZED",
+    "description": "Setting process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0' in application code.",
+    "example": "process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';",
+    "learningExplanation": "Turning off TLS certificate validation globally disables certificate checks for every outbound HTTPS call in the process.",
+    "recommendedSolution": "Remove the override and install valid TLS certificates or supply specific CA bundles.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A19",
+    "category": "A: Code Analysis",
+    "title": "Python requests.get with verify=False",
+    "description": "Bypassing SSL verification in Python HTTP requests.",
+    "example": "response = requests.get('https://api.partner.example/data', verify=False)",
+    "learningExplanation": "With verify=False, any attacker on the network path can present a forged certificate and inspect payloads.",
+    "recommendedSolution": "Omit verify=False (defaults to True) or pass a path to the trusted CA certificate bundle.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A20",
+    "category": "A: Code Analysis",
+    "title": "Unvalidated Open Redirect in Express Route",
+    "description": "Redirecting directly to a URL provided in a query parameter.",
+    "example": "app.get('/login-redirect', (req, res) => res.redirect(req.query.next));",
+    "learningExplanation": "Open redirects let attackers craft phishing links on a trusted domain that forward victims to malicious external websites.",
+    "recommendedSolution": "Validate that redirect targets are relative paths on an allowlist before redirecting.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A21",
+    "category": "A: Code Analysis",
+    "title": "Production Debug Mode Enabled in Framework Config",
+    "description": "Leaving DEBUG = True enabled in a web application configuration file.",
+    "example": "DEBUG = True\nALLOWED_HOSTS = ['*']",
+    "learningExplanation": "Debug mode often exposes detailed stack traces, environment variables, and internal code paths to end users on errors.",
+    "recommendedSolution": "Default DEBUG to False and drive debug behavior strictly from non-production environment configuration.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A22",
+    "category": "A: Code Analysis",
+    "title": "Permissive Wildcard CORS Paired with Credentials",
+    "description": "Configuring CORS with wildcard or reflected origin alongside credentials: true.",
+    "example": "app.use(cors({ origin: true, credentials: true }));",
+    "learningExplanation": "Reflecting arbitrary origins with credentials allows malicious third-party websites to make authenticated cross-origin requests.",
+    "recommendedSolution": "Explicitly allowlist trusted frontend origins instead of reflecting req.headers.origin.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A23",
+    "category": "A: Code Analysis",
+    "title": "Prototype Pollution via Unchecked Deep Merge",
+    "description": "Merging JSON request bodies recursively into target objects without filtering __proto__.",
+    "example": "function merge(target, src) { for (const k in src) target[k] = src[k]; }",
+    "learningExplanation": "Keys like __proto__ or constructor.prototype can modify Object.prototype and alter security checks across the runtime.",
+    "recommendedSolution": "Ignore __proto__, constructor, and prototype keys or use Object.create(null) / schema validation.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A24",
+    "category": "A: Code Analysis",
+    "title": "Unbounded Regular Expression Denial of Service (ReDoS)",
+    "description": "Using nested quantifiers on unvalidated user strings.",
+    "example": "const emailRegex = /^([a-zA-Z0-9]+)+@example\\.com$/;",
+    "learningExplanation": "Catastrophic backtracking on crafted non-matching strings can freeze the Node.js event loop for seconds or minutes.",
+    "recommendedSolution": "Simplify regexes to avoid nested quantifiers and enforce input length limits before matching.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-A25",
+    "category": "A: Code Analysis",
+    "title": "Missing Input Type Check Allowing NoSQL Operator Injection",
+    "description": "Passing req.body directly into a document database query filter without type checks.",
+    "example": "const user = await users.findOne({ username: req.body.username });",
+    "learningExplanation": "If req.body.username is parsed as an object such as { \"$ne\": null }, it can bypass authentication equality checks.",
+    "recommendedSolution": "Validate that input fields are strictly strings via schema validation before querying.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B01",
+    "category": "B: Data Protection",
+    "title": "Hardcoded Admin Password in Source Code",
+    "description": "Storing a literal administrator password directly inside an authentication helper.",
+    "example": "const ADMIN_PASSWORD = \"********REDACTED\";",
+    "learningExplanation": "Anyone with read access to the repository, build logs, or container image can recover hardcoded passwords.",
+    "recommendedSolution": "Store password hashes in a secure identity provider or read bootstrap credentials from protected environment secrets.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B02",
+    "category": "B: Data Protection",
+    "title": "Synthetic Third-Party API Key Committed in Config",
+    "description": "Embedding a vendor API key directly inside a committed JavaScript module.",
+    "example": "const PAYMENT_API_KEY = \"sk_test_********REDACTED\";",
+    "learningExplanation": "Committed API keys remain in Git history even after deletion and can be abused for unauthorized billing or data access.",
+    "recommendedSolution": "Load API keys exclusively from server-side environment variables and keep secrets out of version control.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B03",
+    "category": "B: Data Protection",
+    "title": "Hardcoded Personal Access Token in CI Script",
+    "description": "Placing a repository personal access token inside a workflow or deployment script.",
+    "example": "GITHUB_TOKEN=ghp_********REDACTED",
+    "learningExplanation": "Hardcoded access tokens grant repository write or read privileges to anyone inspecting the script.",
+    "recommendedSolution": "Use short-lived CI secrets or workload identity federation instead of static tokens.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B04",
+    "category": "B: Data Protection",
+    "title": "Database Connection URI with Embedded Password",
+    "description": "Checking in a PostgreSQL connection URL containing username and password.",
+    "example": "DATABASE_URL=\"postgres://appuser:********REDACTED@db.internal:5432/prod\"",
+    "learningExplanation": "Connection strings with embedded passwords expose full database access if the file or logs are leaked.",
+    "recommendedSolution": "Inject DATABASE_URL via runtime secrets management and use .env.example with placeholders only.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B05",
+    "category": "B: Data Protection",
+    "title": "Private RSA Key Header Committed to Repository",
+    "description": "Including an unencrypted PEM private key block inside the project directory.",
+    "example": "-----BEGIN RSA PRIVATE KEY-----\n********REDACTED\n-----END RSA PRIVATE KEY-----",
+    "learningExplanation": "Private keys enable TLS impersonation, token signing forgery, and decryption of sensitive traffic.",
+    "recommendedSolution": "Store private keys in a dedicated secret manager or KMS and add *.pem / *.key to .gitignore.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B06",
+    "category": "B: Data Protection",
+    "title": "Synthetic Cloud Access Key Placeholder Exposed",
+    "description": "Hardcoding cloud access key IDs and secret access keys in an upload utility.",
+    "example": "AWS_ACCESS_KEY_ID=AKIA********REDACTED\nAWS_SECRET_ACCESS_KEY=********REDACTED",
+    "learningExplanation": "Cloud IAM credentials committed to code allow automated scanners to compromise cloud storage and compute resources within minutes.",
+    "recommendedSolution": "Use IAM roles or runtime environment secrets rather than static credentials in source files.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B07",
+    "category": "B: Data Protection",
+    "title": "Hardcoded Express Session Secret",
+    "description": "Using a constant literal string as the session cookie signing secret.",
+    "example": "app.use(session({ secret: '********REDACTED', resave: false }));",
+    "learningExplanation": "If a session secret is known from source code, attackers can forge valid signed session cookies for any user.",
+    "recommendedSolution": "Read SESSION_SECRET from process.env and generate cryptographically random fallback secrets in memory when needed.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B08",
+    "category": "B: Data Protection",
+    "title": "Weak Hardcoded JWT Signing Key",
+    "description": "Signing JSON Web Tokens with a predictable hardcoded literal string.",
+    "example": "jwt.sign(payload, '********REDACTED');",
+    "learningExplanation": "A hardcoded or weak JWT secret lets attackers mint arbitrary admin tokens and bypass authentication.",
+    "recommendedSolution": "Use a strong high-entropy key stored in server environment secrets and specify expected algorithms on verify.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B09",
+    "category": "B: Data Protection",
+    "title": "Private Key Exposed via Frontend Build Variable",
+    "description": "Prefixing a private API secret with VITE_ so Vite bundles it into browser JavaScript.",
+    "example": "VITE_PRIVATE_SIGNING_SECRET=********REDACTED",
+    "learningExplanation": "Any variable prefixed with VITE_ is embedded in public client bundles and visible in browser developer tools.",
+    "recommendedSolution": "Keep private secrets unprefixed on the server only and proxy authenticated requests through backend API routes.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B10",
+    "category": "B: Data Protection",
+    "title": "Committed .env File Containing Runtime Secrets",
+    "description": "Tracking a populated .env file in version control alongside application source code.",
+    "example": "API_SECRET=********REDACTED\nDB_PASS=********REDACTED",
+    "learningExplanation": "Once committed, environment secrets remain accessible in repository snapshots and forks.",
+    "recommendedSolution": "Commit only .env.example with empty or placeholder values and add .env to .gitignore.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B11",
+    "category": "B: Data Protection",
+    "title": "Bearer Authorization Header Hardcoded in Test Client",
+    "description": "Leaving a static Bearer token inside a client fetch helper.",
+    "example": "headers: { Authorization: 'Bearer ********REDACTED' }",
+    "learningExplanation": "Hardcoded bearer tokens bypass per-user authentication and expose service privileges to anyone inspecting the file.",
+    "recommendedSolution": "Obtain short-lived user tokens dynamically after login and never embed static tokens in code.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B12",
+    "category": "B: Data Protection",
+    "title": "Logging Full Request Headers Including Authorization",
+    "description": "Dumping req.headers directly into server console logs during debugging.",
+    "example": "console.log('Incoming request:', JSON.stringify(req.headers));",
+    "learningExplanation": "Logging raw headers records Authorization tokens and session cookies into centralized log archives.",
+    "recommendedSolution": "Redact Authorization, Cookie, and API key headers before writing structured logs.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B13",
+    "category": "B: Data Protection",
+    "title": "MongoDB SRV Connection String with Embedded Password",
+    "description": "Storing a MongoDB Atlas connection string with user credentials in server config.",
+    "example": "const uri = 'mongodb+srv://admin:********REDACTED@cluster.example.net/app';",
+    "learningExplanation": "Hardcoded database URIs grant direct read/write access to all collections if the source repository is shared.",
+    "recommendedSolution": "Move the connection string to an environment secret and restrict database IP/network access.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B14",
+    "category": "B: Data Protection",
+    "title": "Service Account JSON Key Stored Inside Repo",
+    "description": "Saving a cloud service-account private_key JSON file inside the application folder.",
+    "example": "{ \"type\": \"service_account\", \"private_key\": \"********REDACTED\" }",
+    "learningExplanation": "Service account JSON files contain private signing keys that provide programmatic access to cloud APIs and databases.",
+    "recommendedSolution": "Inject FIREBASE_SERVICE_ACCOUNT_JSON via platform secret manager environment variables and never commit key files.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B15",
+    "category": "B: Data Protection",
+    "title": "Hardcoded Webhook Signing Secret",
+    "description": "Embedding a payment or messaging webhook verification secret directly in route code.",
+    "example": "const WEBHOOK_SECRET = 'whsec_********REDACTED';",
+    "learningExplanation": "Anyone reading the code could forge webhook events such as payment confirmations.",
+    "recommendedSolution": "Store webhook secrets in server environment variables and rotate them periodically.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B16",
+    "category": "B: Data Protection",
+    "title": "Synthetic Slack Bot Token in Notification Helper",
+    "description": "Placing a workspace bot token literal inside a notification script.",
+    "example": "const SLACK_TOKEN = 'xoxb-********REDACTED';",
+    "learningExplanation": "Leaked bot tokens let unauthorized actors read private workspace channels and post spoofed messages.",
+    "recommendedSolution": "Supply messaging tokens through server-side environment configuration.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B17",
+    "category": "B: Data Protection",
+    "title": "SMTP Mail Server Password Hardcoded in Mailer",
+    "description": "Hardcoding SMTP credentials in transactional email configuration.",
+    "example": "auth: { user: 'noreply@example.com', pass: '********REDACTED' }",
+    "learningExplanation": "Exposed SMTP credentials can be used to send phishing emails from your verified domain.",
+    "recommendedSolution": "Read SMTP credentials from environment variables or use managed email API keys.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B18",
+    "category": "B: Data Protection",
+    "title": "Unencrypted PII Returned in Public API Response",
+    "description": "Returning full user records including email, phone, and address on an unauthenticated endpoint.",
+    "example": "res.json(await db.collection('users').find({}).toArray());",
+    "learningExplanation": "Exposing unnecessary personal identifiable information violates data minimization and privacy protections.",
+    "recommendedSolution": "Project only required public fields and enforce authentication and ownership checks before returning PII.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B19",
+    "category": "B: Data Protection",
+    "title": "Synthetic National ID / SSN Pattern in Test Fixture",
+    "description": "Storing realistic unmasked personal identity numbers in committed seed files.",
+    "example": "{ \"employee\": \"Demo User\", \"taxId\": \"***-**-****REDACTED\" }",
+    "learningExplanation": "Real or realistic PII in repositories creates compliance and privacy exposure risks.",
+    "recommendedSolution": "Use clearly synthetic placeholder formats and avoid storing real personal records in source code.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B20",
+    "category": "B: Data Protection",
+    "title": "OAuth Client Secret Hardcoded in Backend Strategy",
+    "description": "Writing an OAuth2 client_secret literal inside server authentication initialization.",
+    "example": "clientSecret: 'GOCSPX-********REDACTED'",
+    "learningExplanation": "An exposed OAuth client secret compromises app identity verification during token exchanges.",
+    "recommendedSolution": "Store OAuth client secrets exclusively in server environment variables.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B21",
+    "category": "B: Data Protection",
+    "title": "Hardcoded Symmetric Encryption Key in Utility",
+    "description": "Defining a static AES encryption key directly in code.",
+    "example": "const AES_KEY = Buffer.from('********REDACTED', 'hex');",
+    "learningExplanation": "If the encryption key is stored alongside code, anyone with code access can decrypt protected records.",
+    "recommendedSolution": "Store encryption keys in KMS or environment secrets and support key rotation.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B22",
+    "category": "B: Data Protection",
+    "title": "Redis Password Embedded in Cache URL",
+    "description": "Including Redis authentication credentials directly in source configuration.",
+    "example": "const redisUrl = 'redis://default:********REDACTED@cache.internal:6379';",
+    "learningExplanation": "Exposed cache credentials can allow session hijacking or data tampering in Redis.",
+    "recommendedSolution": "Load REDIS_URL from secure environment variables.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B23",
+    "category": "B: Data Protection",
+    "title": "Verbose Error Response Leaking Environment Variables",
+    "description": "Returning process.env diagnostics inside a 500 error JSON payload.",
+    "example": "res.status(500).json({ error: err.message, env: process.env });",
+    "learningExplanation": "Serializing process.env in HTTP responses exposes every server secret directly to external callers.",
+    "recommendedSolution": "Return generic error messages to clients and log sanitized error context on the server.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B24",
+    "category": "B: Data Protection",
+    "title": "SSH Private Key Marker in Deployment Directory",
+    "description": "Committing an id_rsa OpenSSH private key file inside a deployment folder.",
+    "example": "-----BEGIN OPENSSH PRIVATE KEY-----\n********REDACTED\n-----END OPENSSH PRIVATE KEY-----",
+    "learningExplanation": "Committed SSH private keys grant direct shell access to deployment servers.",
+    "recommendedSolution": "Remove private keys from repositories, rotate affected keys, and use short-lived deployment credentials.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-B25",
+    "category": "B: Data Protection",
+    "title": "Sensitive Cookie Missing HttpOnly and Secure Flags",
+    "description": "Setting an authentication cookie without HttpOnly or Secure attributes.",
+    "example": "res.cookie('auth_token', token, { httpOnly: false, secure: false });",
+    "learningExplanation": "Without HttpOnly, client-side scripts can read the cookie; without Secure, it can be sent over unencrypted HTTP.",
+    "recommendedSolution": "Set httpOnly: true, secure: true, and appropriate SameSite attributes on sensitive cookies.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C01",
+    "category": "C: Dependency",
+    "title": "npm Package lodash Version Pinning Context",
+    "description": "Evaluating resolved utility library versions in package-lock.json against OSV.",
+    "example": "Package: lodash | Ecosystem: npm | Version: 4.17.15 | Manifest: package-lock.json",
+    "learningExplanation": "Older versions of foundational utility packages like lodash have had historical prototype pollution advisories; lockfile inspection enables exact version queries.",
+    "recommendedSolution": "Query OSV with the exact lockfile version and upgrade to the current patched release when an advisory is returned.",
+    "metadata": { "packageName": "lodash", "ecosystem": "npm", "version": "4.17.15", "manifest": "package-lock.json" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C02",
+    "category": "C: Dependency",
+    "title": "npm Package minimist Argument Parsing Manifest",
+    "description": "Inspecting transitive CLI argument parser versions in npm lockfiles.",
+    "example": "Package: minimist | Ecosystem: npm | Version: 1.2.5 | Manifest: package-lock.json",
+    "learningExplanation": "Transitive dependencies often remain outdated even when top-level dependencies look recent, making lockfile analysis essential.",
+    "recommendedSolution": "Run lockfile-based dependency checks and update transitive dependencies via package overrides or parent upgrades.",
+    "metadata": { "packageName": "minimist", "ecosystem": "npm", "version": "1.2.5", "manifest": "package-lock.json" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C03",
+    "category": "C: Dependency",
+    "title": "npm Package express Web Framework Manifest",
+    "description": "Checking web framework major/minor versions in package.json and lockfiles.",
+    "example": "Package: express | Ecosystem: npm | Version: 4.17.1 | Manifest: package-lock.json",
+    "learningExplanation": "Core HTTP frameworks handle untrusted headers, URLs, and redirects, so staying current with maintenance releases reduces exposure.",
+    "recommendedSolution": "Verify exact resolved versions against OSV and keep core HTTP frameworks on actively maintained releases.",
+    "metadata": { "packageName": "express", "ecosystem": "npm", "version": "4.17.1", "manifest": "package-lock.json" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C04",
+    "category": "C: Dependency",
+    "title": "npm Package axios HTTP Client Range vs Lockfile",
+    "description": "Comparing caret version ranges in package.json against exact resolved versions.",
+    "example": "Package: axios | Ecosystem: npm | Version: ^0.21.1 | Manifest: package.json",
+    "learningExplanation": "A range like ^0.21.1 in package.json without a lockfile is VERSION UNRESOLVED because the exact installed version is not guaranteed.",
+    "recommendedSolution": "Commit package-lock.json, yarn.lock, or pnpm-lock.yaml so dependency scanners can resolve exact package versions.",
+    "metadata": { "packageName": "axios", "ecosystem": "npm", "version": "^0.21.1", "manifest": "package.json" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C05",
+    "category": "C: Dependency",
+    "title": "npm Package jsonwebtoken Token Library Context",
+    "description": "Reviewing JWT signing and verification dependency versions in Node.js services.",
+    "example": "Package: jsonwebtoken | Ecosystem: npm | Version: 8.5.1 | Manifest: package-lock.json",
+    "learningExplanation": "Authentication libraries sit on critical trust boundaries; outdated releases may lack stricter algorithm validation defaults.",
+    "recommendedSolution": "Check OSV advisories for authentication dependencies and follow upgrade migration notes.",
+    "metadata": { "packageName": "jsonwebtoken", "ecosystem": "npm", "version": "8.5.1", "manifest": "package-lock.json" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C06",
+    "category": "C: Dependency",
+    "title": "npm Package ws WebSocket Server Context",
+    "description": "Inspecting real-time WebSocket library versions in yarn.lock.",
+    "example": "Package: ws | Ecosystem: npm | Version: 7.4.4 | Manifest: yarn.lock",
+    "learningExplanation": "Networking parsers process untrusted packet frames and header values, making version hygiene critical.",
+    "recommendedSolution": "Monitor yarn.lock entries with OSV and apply minor/patch security updates promptly.",
+    "metadata": { "packageName": "ws", "ecosystem": "npm", "version": "7.4.4", "manifest": "yarn.lock" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C07",
+    "category": "C: Dependency",
+    "title": "npm Package tar Archive Utility Context",
+    "description": "Auditing archive extraction libraries for path handling safety.",
+    "example": "Package: tar | Ecosystem: npm | Version: 6.1.0 | Manifest: package-lock.json",
+    "learningExplanation": "Archive parsing packages require careful symlink and path traversal safeguards; keeping them updated is essential.",
+    "recommendedSolution": "Verify tar package versions in OSV and avoid extracting untrusted archives to disk.",
+    "metadata": { "packageName": "tar", "ecosystem": "npm", "version": "6.1.0", "manifest": "package-lock.json" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C08",
+    "category": "C: Dependency",
+    "title": "npm Package semver Version Parsing Context",
+    "description": "Checking foundational version-parsing packages in pnpm-lock.yaml.",
+    "example": "Package: semver | Ecosystem: npm | Version: 7.3.5 | Manifest: pnpm-lock.yaml",
+    "learningExplanation": "Even small utility libraries used in build tools or API validators can contain regex performance issues in older versions.",
+    "recommendedSolution": "Include pnpm-lock.yaml in dependency analysis to inspect all resolved packages.",
+    "metadata": { "packageName": "semver", "ecosystem": "npm", "version": "7.3.5", "manifest": "pnpm-lock.yaml" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C09",
+    "category": "C: Dependency",
+    "title": "npm Package qs Query String Parser Context",
+    "description": "Auditing query string parsing dependencies in Express backends.",
+    "example": "Package: qs | Ecosystem: npm | Version: 6.9.4 | Manifest: package-lock.json",
+    "learningExplanation": "Query parsers process every incoming URL query parameter; older versions had prototype or depth limits weaknesses.",
+    "recommendedSolution": "Query OSV for exact resolved versions and update Express/qs together.",
+    "metadata": { "packageName": "qs", "ecosystem": "npm", "version": "6.9.4", "manifest": "package-lock.json" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C10",
+    "category": "C: Dependency",
+    "title": "npm Package node-forge Cryptography Context",
+    "description": "Inspecting pure-JS TLS and certificate libraries in package-lock.json.",
+    "example": "Package: node-forge | Ecosystem: npm | Version: 0.10.0 | Manifest: package-lock.json",
+    "learningExplanation": "Cryptographic and ASN.1 parsing libraries require strict signature and padding verification updates.",
+    "recommendedSolution": "Prefer native Node.js crypto where possible and keep cryptographic packages patched.",
+    "metadata": { "packageName": "node-forge", "ecosystem": "npm", "version": "0.10.0", "manifest": "package-lock.json" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C11",
+    "category": "C: Dependency",
+    "title": "PyPI Package urllib3 HTTP Transport Context",
+    "description": "Checking pinned HTTP transport dependency versions in requirements.txt.",
+    "example": "Package: urllib3 | Ecosystem: PyPI | Version: 1.26.4 | Manifest: requirements.txt",
+    "learningExplanation": "HTTP client libraries handle redirects, headers, and TLS verification, making pinned version checks vital.",
+    "recommendedSolution": "Pin exact versions with == in requirements.txt and check them against OSV.",
+    "metadata": { "packageName": "urllib3", "ecosystem": "PyPI", "version": "1.26.4", "manifest": "requirements.txt" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C12",
+    "category": "C: Dependency",
+    "title": "PyPI Package Django Web Framework Context",
+    "description": "Inspecting pinned Django framework releases in requirements.txt.",
+    "example": "Package: Django | Ecosystem: PyPI | Version: 3.2.1 | Manifest: requirements.txt",
+    "learningExplanation": "Full-stack web frameworks release regular security patches for ORM, template, and header parsing components.",
+    "recommendedSolution": "Track LTS or current supported Django releases and verify via OSV.",
+    "metadata": { "packageName": "Django", "ecosystem": "PyPI", "version": "3.2.1", "manifest": "requirements.txt" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C13",
+    "category": "C: Dependency",
+    "title": "PyPI Package Flask Microframework Context",
+    "description": "Reviewing unpinned vs pinned Flask versions in pyproject.toml.",
+    "example": "Package: flask | Ecosystem: PyPI | Version: >=2.0.0 | Manifest: pyproject.toml",
+    "learningExplanation": "Lower-bound version specifiers like >=2.0.0 leave the exact deployed version unresolved without a lockfile.",
+    "recommendedSolution": "Pair pyproject.toml with poetry.lock or pinned requirements.txt for deterministic scans.",
+    "metadata": { "packageName": "flask", "ecosystem": "PyPI", "version": ">=2.0.0", "manifest": "pyproject.toml" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C14",
+    "category": "C: Dependency",
+    "title": "PyPI Package Pillow Image Processing Context",
+    "description": "Checking image decoding library versions in Python manifests.",
+    "example": "Package: Pillow | Ecosystem: PyPI | Version: 8.2.0 | Manifest: requirements.txt",
+    "learningExplanation": "Image decoders parse complex binary formats from user uploads and frequently receive memory-safety fixes.",
+    "recommendedSolution": "Keep image processing libraries up to date and validate uploaded image dimensions before decoding.",
+    "metadata": { "packageName": "Pillow", "ecosystem": "PyPI", "version": "8.2.0", "manifest": "requirements.txt" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C15",
+    "category": "C: Dependency",
+    "title": "PyPI Package cryptography Primitive Library Context",
+    "description": "Auditing Python cryptography dependency versions in poetry.lock.",
+    "example": "Package: cryptography | Ecosystem: PyPI | Version: 38.0.1 | Manifest: poetry.lock",
+    "learningExplanation": "Low-level cryptographic wrappers bind to OpenSSL and require timely updates when upstream advisories publish.",
+    "recommendedSolution": "Inspect poetry.lock / Pipfile.lock and upgrade cryptography alongside OpenSSL updates.",
+    "metadata": { "packageName": "cryptography", "ecosystem": "PyPI", "version": "38.0.1", "manifest": "poetry.lock" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C16",
+    "category": "C: Dependency",
+    "title": "PyPI Package PyYAML Parser Context",
+    "description": "Inspecting YAML parsing package versions in Pipfile.lock.",
+    "example": "Package: PyYAML | Ecosystem: PyPI | Version: 5.3.1 | Manifest: Pipfile.lock",
+    "learningExplanation": "Both package version and API usage (safe_load vs load) determine real exposure for serialization libraries.",
+    "recommendedSolution": "Combine dependency version updates with code analysis rules checking for yaml.safe_load.",
+    "metadata": { "packageName": "PyYAML", "ecosystem": "PyPI", "version": "5.3.1", "manifest": "Pipfile.lock" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C17",
+    "category": "C: Dependency",
+    "title": "PyPI Package requests HTTP Client Context",
+    "description": "Evaluating Python requests library versions and transitive dependencies.",
+    "example": "Package: requests | Ecosystem: PyPI | Version: 2.25.1 | Manifest: requirements.txt",
+    "learningExplanation": "requests delegates transport and certificate handling to urllib3 and certifi; all three should be checked together.",
+    "recommendedSolution": "Pin and audit requests, urllib3, and certifi together via lockfiles.",
+    "metadata": { "packageName": "requests", "ecosystem": "PyPI", "version": "2.25.1", "manifest": "requirements.txt" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C18",
+    "category": "C: Dependency",
+    "title": "PyPI Package Jinja2 Template Engine Context",
+    "description": "Checking server-side HTML template engine versions in requirements.txt.",
+    "example": "Package: Jinja2 | Ecosystem: PyPI | Version: 2.11.3 | Manifest: requirements.txt",
+    "learningExplanation": "Template engines enforce autoescaping and sandbox rules; outdated releases may contain sandbox bypasses.",
+    "recommendedSolution": "Update template engines to actively maintained versions and ensure autoescape remains enabled.",
+    "metadata": { "packageName": "Jinja2", "ecosystem": "PyPI", "version": "2.11.3", "manifest": "requirements.txt" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C19",
+    "category": "C: Dependency",
+    "title": "npm Package dompurify HTML Sanitizer Context",
+    "description": "Auditing client-side HTML sanitizer versions in package-lock.json.",
+    "example": "Package: dompurify | Ecosystem: npm | Version: 2.3.6 | Manifest: package-lock.json",
+    "learningExplanation": "Sanitizers evolve alongside browser parser quirks (mXSS); keeping DOMPurify current is essential if HTML rendering is needed.",
+    "recommendedSolution": "Avoid raw HTML rendering when plain text works, and keep sanitizer libraries on latest releases.",
+    "metadata": { "packageName": "dompurify", "ecosystem": "npm", "version": "2.3.6", "manifest": "package-lock.json" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-C20",
+    "category": "C: Dependency",
+    "title": "Handling Lookup Unavailable Without Assuming Safety",
+    "description": "Demonstrating honest dependency reporting when OSV API cannot be reached.",
+    "example": "Package: example-pkg | Status: LOOKUP UNAVAILABLE | Manifest: package-lock.json",
+    "learningExplanation": "If a vulnerability database lookup fails due to network or rate-limit errors, reporting 'safe' would mislead developers.",
+    "recommendedSolution": "Distinguish LOOKUP UNAVAILABLE from NO MATCHING ADVISORY RETURNED and prompt retry when connectivity recovers.",
+    "metadata": { "packageName": "example-pkg", "ecosystem": "npm", "version": "1.0.0", "manifest": "package-lock.json" },
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D01",
+    "category": "D: Risk Analysis",
+    "title": "Prioritising Exposed Production Credential Over Low-Impact Lint",
+    "description": "Comparing a live-format database credential in code against a minor debug flag.",
+    "example": "Scenario: Hardcoded DB URI (High confidence, Critical impact) vs Debug flag in test config (Medium).",
+    "learningExplanation": "Risk analysis weighs both potential impact (full database compromise) and detection confidence so teams fix immediate exposures first.",
+    "recommendedSolution": "Classify active credential exposures as Critical and address credential rotation before lower-severity hygiene items.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D02",
+    "category": "D: Risk Analysis",
+    "title": "Command Injection in Unauthenticated Route Handler",
+    "description": "Assessing shell execution reachable from an HTTP request parameter.",
+    "example": "Scenario: child_process.exec(req.query.host) in public route.",
+    "learningExplanation": "Direct data flow from an HTTP parameter into a shell command indicates high exploitability and Critical impact.",
+    "recommendedSolution": "Assign Critical severity when untrusted input indicator and shell execution sink appear on the same execution path.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D03",
+    "category": "D: Risk Analysis",
+    "title": "SQL Concatenation with User Input Indicator",
+    "description": "Evaluating SQL string concatenation when request variables appear in the query.",
+    "example": "Scenario: \"SELECT * FROM items WHERE name = '\" + req.body.name + \"'\"",
+    "learningExplanation": "User-supplied request fields concatenated into SQL statements present High/Critical risk depending on query context.",
+    "recommendedSolution": "Classify as Critical/High with High confidence when request objects are directly concatenated into SQL.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D04",
+    "category": "D: Risk Analysis",
+    "title": "Deduplicating Overlapping Secret and Config Findings",
+    "description": "Consolidating duplicate detections on the same file and line into one evidence-backed issue.",
+    "example": "Scenario: Line 14 triggers both generic secret pattern and DB password rule.",
+    "learningExplanation": "Consolidating duplicates preserves evidence while preventing inflated finding counts that overwhelm developers.",
+    "recommendedSolution": "Merge overlapping findings on identical file, line, and root cause while keeping the strongest rule evidence.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D05",
+    "category": "D: Risk Analysis",
+    "title": "Evaluating Weak Hash Usage Based on Context",
+    "description": "Distinguishing MD5 used for cache keys vs MD5 used for password hashing.",
+    "example": "Scenario: createHash('md5') in passwordService.ts vs fileChecksum.ts.",
+    "learningExplanation": "MD5 in password handling is High severity, whereas MD5 used for non-security cache keys is Low/Medium.",
+    "recommendedSolution": "Inspect filename and surrounding context indicators before escalating severity.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D06",
+    "category": "D: Risk Analysis",
+    "title": "Confirmed OSV Dependency Advisory in Production Manifest",
+    "description": "Prioritising confirmed vulnerable dependencies returned by OSV over unresolved ranges.",
+    "example": "Scenario: OSV confirms advisory in package-lock.json vs VERSION UNRESOLVED in package.json.",
+    "learningExplanation": "Confirmed advisories with matching resolved versions carry concrete actionable evidence compared to unresolved ranges.",
+    "recommendedSolution": "Prioritise confirmed OSV vulnerabilities by advisory severity and flag unresolved manifests separately.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D07",
+    "category": "D: Risk Analysis",
+    "title": "Disabled TLS Verification in External API Client",
+    "description": "Evaluating risk of rejectUnauthorized: false on outbound payment or auth calls.",
+    "example": "Scenario: HTTPS client disables certificate checks.",
+    "learningExplanation": "Any active network attacker on the path can intercept tokens or payloads when certificate verification is disabled.",
+    "recommendedSolution": "Assign High severity because confidentiality and integrity of external API traffic are compromised.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D08",
+    "category": "D: Risk Analysis",
+    "title": "Confidence Downgrade Without Clear Untrusted Source",
+    "description": "Avoiding overclaiming exploitability when a dangerous sink uses static constants.",
+    "example": "Scenario: innerHTML assigned a static hardcoded string vs user input.",
+    "learningExplanation": "Static sinks without user input still violate secure coding standards (Medium/Low confidence) but should not be overstated as proven RCE/XSS.",
+    "recommendedSolution": "Report accurate confidence levels (Medium/Low) when taint source evidence is absent.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D09",
+    "category": "D: Risk Analysis",
+    "title": "Path Traversal Risk in File Download Handler",
+    "description": "Evaluating arbitrary file read exposure when req.params or req.query reaches fs.readFile.",
+    "example": "Scenario: res.sendFile(path.join(dir, req.query.doc))",
+    "learningExplanation": "Without canonical boundary checks, path traversal can expose configuration files and server source code.",
+    "recommendedSolution": "Classify as High severity when HTTP input flows into filesystem path construction.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D10",
+    "category": "D: Risk Analysis",
+    "title": "Hardcoded Session Secret Compromising All Sessions",
+    "description": "Assessing blast radius of a committed JWT or cookie signing key.",
+    "example": "Scenario: Static JWT_SECRET committed in server/auth.ts.",
+    "learningExplanation": "One leaked signing key invalidates authentication guarantees for every user account in the system.",
+    "recommendedSolution": "Classify as Critical/High and require immediate secret rotation alongside code remediation.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D11",
+    "category": "D: Risk Analysis",
+    "title": "Overall Project Risk Classification Rubric",
+    "description": "Determining project-level risk from consolidated finding severities.",
+    "example": "Rubric: >=1 Critical -> Critical; >=1 High -> High; >=1 Medium -> Medium; >=1 Low -> Low; 0 -> Minimal.",
+    "learningExplanation": "A transparent deterministic rubric guarantees reproducible project risk ratings without fabricated numerical scores.",
+    "recommendedSolution": "Document exact severity thresholds and avoid inventing uncalibrated 0-100 risk scores.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D12",
+    "category": "D: Risk Analysis",
+    "title": "Unsafe Deserialisation Exposure Assessment",
+    "description": "Prioritising pickle.loads or unsafe yaml.load on network request payloads.",
+    "example": "Scenario: pickle.loads(req.data) in Python API endpoint.",
+    "learningExplanation": "Deserializing untrusted payloads frequently leads directly to arbitrary code execution.",
+    "recommendedSolution": "Assign Critical severity with High confidence when deserialization receives request data.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D13",
+    "category": "D: Risk Analysis",
+    "title": "Open Redirect Risk in Authentication Flows",
+    "description": "Evaluating phishing amplification risk when login redirects are unvalidated.",
+    "example": "Scenario: res.redirect(req.query.redirectUrl) after login.",
+    "learningExplanation": "Attackers abuse trusted login URLs to redirect users to credential-harvesting clones.",
+    "recommendedSolution": "Classify as Medium severity and enforce relative-path or allowlist validation.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D14",
+    "category": "D: Risk Analysis",
+    "title": "Debug Configuration Exposure Impact Assessment",
+    "description": "Assessing information disclosure risk from debug=true in application config.",
+    "example": "Scenario: app.set('env', 'development') or DEBUG = True.",
+    "learningExplanation": "Stack traces and internal state exposed on errors help attackers map routes, libraries, and database schemas.",
+    "recommendedSolution": "Classify as Medium severity and disable debug error payloads in production.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-D15",
+    "category": "D: Risk Analysis",
+    "title": "Transparent Reporting of Partial Agent Failures",
+    "description": "Preserving risk accuracy when one scanning agent encounters an external failure.",
+    "example": "Scenario: Code & Data agents succeed while OSV dependency lookup is unavailable.",
+    "learningExplanation": "Reporting partial completion honestly prevents teams from assuming unverified dependencies are secure.",
+    "recommendedSolution": "Mark scan status as partial and surface agent error details alongside completed findings.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E01",
+    "category": "E: Remediation",
+    "title": "Replacing SQL Concatenation with Parameterized Queries",
+    "description": "Refactoring concatenated SQL statements into parameterized prepared queries.",
+    "example": "Unsafe: db.query(\"SELECT * FROM users WHERE id = \" + id)\nSafer: db.query(\"SELECT * FROM users WHERE id = $1\", [id])",
+    "learningExplanation": "Parameterized queries separate SQL syntax from user data so database drivers treat parameters strictly as values.",
+    "recommendedSolution": "Re-scan the updated archive and verify rule CS-CODE-001 no longer detects SQL concatenation on the file.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E02",
+    "category": "E: Remediation",
+    "title": "Replacing child_process.exec with execFile",
+    "description": "Eliminating shell interpretation when invoking system binaries.",
+    "example": "Unsafe: exec('convert ' + input)\nSafer: execFile('convert', [safePath])",
+    "learningExplanation": "execFile executes the binary directly without spawning a shell, neutralising shell metacharacters.",
+    "recommendedSolution": "Verify CS-CODE-002 clears on the updated file and confirm input paths are allowlisted.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E03",
+    "category": "E: Remediation",
+    "title": "Replacing eval() with Safe JSON Parsing",
+    "description": "Removing eval() from data parsing code paths.",
+    "example": "Unsafe: const obj = eval('(' + raw + ')')\nSafer: const obj = JSON.parse(raw)",
+    "learningExplanation": "JSON.parse parses strictly data structures and cannot execute arbitrary JavaScript statements.",
+    "recommendedSolution": "Upload updated ZIP and confirm dynamic execution rule CS-CODE-003 returns Resolved.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E04",
+    "category": "E: Remediation",
+    "title": "Replacing innerHTML with textContent",
+    "description": "Preventing DOM XSS when displaying user-provided text.",
+    "example": "Unsafe: el.innerHTML = userText\nSafer: el.textContent = userText",
+    "learningExplanation": "textContent inserts raw character data into the DOM without invoking the HTML parser or executing scripts.",
+    "recommendedSolution": "Re-run verification scan to ensure CS-CODE-005 is no longer detected.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E05",
+    "category": "E: Remediation",
+    "title": "Moving Hardcoded Secrets to Environment Variables",
+    "description": "Extracting committed API keys and secrets out of source files.",
+    "example": "Unsafe: const key = 'sk-********REDACTED'\nSafer: const key = process.env.SERVICE_API_KEY",
+    "learningExplanation": "Reading secrets from server environment variables decouples credentials from code and enables rotation.",
+    "recommendedSolution": "Rotate the exposed credential, replace with process.env lookup, and verify Data Protection rules pass.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E06",
+    "category": "E: Remediation",
+    "title": "Enforcing Directory Boundary Confinement for File Reads",
+    "description": "Validating resolved paths before serving user-requested files.",
+    "example": "Unsafe: fs.readFile(path.join(base, name))\nSafer: const target = path.resolve(base, name); if (!target.startsWith(base + path.sep)) throw new Error('Invalid path');",
+    "learningExplanation": "Comparing resolved canonical paths against base + path.sep blocks ../ traversal attempts reliably.",
+    "recommendedSolution": "Re-scan updated file and verify path traversal detection CS-CODE-008 clears.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E07",
+    "category": "E: Remediation",
+    "title": "Restoring TLS Certificate Verification",
+    "description": "Removing insecure TLS bypass flags from HTTP agents.",
+    "example": "Unsafe: https.Agent({ rejectUnauthorized: false })\nSafer: https.Agent({ rejectUnauthorized: true })",
+    "learningExplanation": "Certificate validation ensures the server matches its trusted hostname and prevents interception.",
+    "recommendedSolution": "Confirm CS-CODE-006 is absent on verification re-scan.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E08",
+    "category": "E: Remediation",
+    "title": "Upgrading Weak MD5 Password Hashing to scrypt",
+    "description": "Migrating legacy MD5 password hashes to Node.js crypto.scrypt.",
+    "example": "Unsafe: createHash('md5').update(pw)\nSafer: crypto.scryptSync(pw, salt, 64)",
+    "learningExplanation": "scrypt is memory-hard and salted, slowing offline brute-force attacks dramatically.",
+    "recommendedSolution": "Verify CS-CODE-007 is resolved and rehash passwords on next login.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E09",
+    "category": "E: Remediation",
+    "title": "Replacing Math.random() Tokens with crypto.randomBytes",
+    "description": "Using a cryptographically secure random generator for session/reset tokens.",
+    "example": "Unsafe: Math.random().toString(36)\nSafer: crypto.randomBytes(32).toString('hex')",
+    "learningExplanation": "crypto.randomBytes draws entropy from the OS CSPRNG, making tokens unguessable.",
+    "recommendedSolution": "Re-run scanner verification to confirm cryptographic token rule clears.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E10",
+    "category": "E: Remediation",
+    "title": "Replacing Python pickle with JSON Deserialization",
+    "description": "Removing unsafe pickle.loads on external request payloads.",
+    "example": "Unsafe: pickle.loads(payload)\nSafer: json.loads(payload.decode('utf-8'))",
+    "learningExplanation": "JSON deserialization constructs inert data structures without invoking arbitrary object constructors.",
+    "recommendedSolution": "Re-scan updated Python archive to confirm CS-CODE-009 is resolved.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E11",
+    "category": "E: Remediation",
+    "title": "Validating Redirect Paths Against Relative Allowlist",
+    "description": "Preventing open redirects in login callback endpoints.",
+    "example": "Unsafe: res.redirect(req.query.next)\nSafer: const next = String(req.query.next || '/'); res.redirect(next.startsWith('/') && !next.startsWith('//') ? next : '/')",
+    "learningExplanation": "Ensuring targets start with a single / prevents protocol-relative and external domain redirects.",
+    "recommendedSolution": "Confirm open redirect rule CS-CODE-011 clears during fix verification.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E12",
+    "category": "E: Remediation",
+    "title": "Restricting CORS Origin Allowlist",
+    "description": "Replacing permissive CORS origin reflection with explicit allowlisted origins.",
+    "example": "Unsafe: cors({ origin: true, credentials: true })\nSafer: cors({ origin: ['https://app.example.com'], credentials: true })",
+    "learningExplanation": "Explicit origin allowlists ensure browsers only share authenticated responses with trusted frontends.",
+    "recommendedSolution": "Re-scan configuration and verify CS-CODE-012 is resolved.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E13",
+    "category": "E: Remediation",
+    "title": "Disabling Production Debug Mode via Environment Config",
+    "description": "Ensuring debug flags default to false outside local development.",
+    "example": "Unsafe: DEBUG = True\nSafer: DEBUG = os.environ.get('APP_DEBUG', 'false').lower() == 'true'",
+    "learningExplanation": "Defaulting debug to false prevents accidental exposure of stack traces in production deployments.",
+    "recommendedSolution": "Confirm CS-CODE-010 no longer triggers on configuration files.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E14",
+    "category": "E: Remediation",
+    "title": "Upgrading Vulnerable Dependency and Regenerating Lockfile",
+    "description": "Updating a vulnerable library version and refreshing the lockfile.",
+    "example": "Unsafe: lodash@4.17.15\nSafer: npm install lodash@latest (updating package-lock.json)",
+    "learningExplanation": "Regenerating the lockfile ensures the patched version is actually installed and verified by OSV.",
+    "recommendedSolution": "Upload updated ZIP with refreshed lockfile and confirm OSV returns no matching advisory.",
+    "isSynthetic": true
+  },
+  {
+    "recordId": "CS-SMP-E15",
+    "category": "E: Remediation",
+    "title": "Adding Safe Error Sanitization to API Handlers",
+    "description": "Preventing stack trace and environment leakage in Express error middleware.",
+    "example": "Unsafe: res.status(500).json({ stack: err.stack })\nSafer: console.error(err.message); res.status(500).json({ error: 'Internal server error' })",
+    "learningExplanation": "Returning generic client errors protects internal architecture details while keeping server logs actionable.",
+    "recommendedSolution": "Verify error middleware returns safe messages and passes automated API security tests.",
+    "isSynthetic": true
+  }
+]

@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile stored under users/{uid}/profile/main",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Project summary tracking scan history for a user",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "lastScanId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "lastScannedAt": { "type": "string", "format": "date-time" },
+        "scanCount": { "type": "integer" },
+        "lastRiskLevel": { "type": "string", "enum": ["Critical", "High", "Medium", "Low", "Minimal"] }
+      },
+      "required": ["projectId", "uid", "name", "lastScanId", "lastScannedAt", "scanCount", "lastRiskLevel"]
+    },
+    "Scan": {
+      "title": "Scan",
+      "description": "Metadata and severity counts for a single cybersecurity scan",
+      "type": "object",
+      "properties": {
+        "scanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "sourceType": { "type": "string", "enum": ["live", "demo"] },
+        "status": { "type": "string", "enum": ["pending", "running", "completed", "partial", "failed"] },
+        "totalFindings": { "type": "integer" },
+        "criticalCount": { "type": "integer" },
+        "highCount": { "type": "integer" },
+        "mediumCount": { "type": "integer" },
+        "lowCount": { "type": "integer" },
+        "overallRisk": { "type": "string", "enum": ["Critical", "High", "Medium", "Low", "Minimal"] },
+        "fileCount": { "type": "integer" },
+        "demoType": { "type": "string", "maxLength": 64 },
+        "summary": { "type": "string", "maxLength": 4000 }
+      },
+      "required": ["scanId", "uid", "projectName", "timestamp", "sourceType", "status", "totalFindings", "criticalCount", "highCount", "mediumCount", "lowCount", "overallRisk"]
+    },
+    "Finding": {
+      "title": "Finding",
+      "description": "Sanitised security finding produced by CyberSage agents (never contains raw credentials or full source files)",
+      "type": "object",
+      "properties": {
+        "findingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ruleId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"] },
+        "category": { "type": "string", "enum": ["Code Analysis", "Data Protection", "Dependency Analysis"] },
+        "filePath": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "lineNumber": { "type": "integer" },
+        "explanation": { "type": "string", "maxLength": 3000 },
+        "impact": { "type": "string", "maxLength": 2000 },
+        "confidence": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "remediation": { "type": "string", "maxLength": 3000 },
+        "saferExample": { "type": "string", "maxLength": 3000 },
+        "whyFixWorks": { "type": "string", "maxLength": 2000 },
+        "verificationStatus": { "type": "string", "enum": ["Pending", "Resolved", "Unresolved", "Not verified"] },
+        "evidence": { "type": "string", "maxLength": 1000 },
+        "advisoryRef": { "type": "string", "maxLength": 200 },
+        "packageName": { "type": "string", "maxLength": 200 },
+        "packageVersion": { "type": "string", "maxLength": 100 },
+        "dependencyStatus": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["findingId", "scanId", "uid", "ruleId", "name", "severity", "category", "filePath", "lineNumber", "explanation", "impact", "confidence", "remediation", "verificationStatus"]
+    },
+    "AgentRun": {
+      "title": "AgentRun",
+      "description": "Execution status and audit record for one of the five CyberSage agents",
+      "type": "object",
+      "properties": {
+        "agentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "responsibility": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Pending", "Running", "Completed", "Failed"] },
+        "startTimestamp": { "type": "string", "maxLength": 64 },
+        "endTimestamp": { "type": "string", "maxLength": 64 },
+        "findingsCount": { "type": "integer" },
+        "inputSummary": { "type": "string", "maxLength": 1000 },
+        "outputSummary": { "type": "string", "maxLength": 1000 },
+        "errorDetails": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["agentId", "scanId", "uid", "name", "status", "findingsCount"]
+    },
+    "ReportMetadata": {
+      "title": "ReportMetadata",
+      "description": "Metadata for generated security reports linked to a scan",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectName": { "type": "string", "maxLength": 200 },
+        "sourceType": { "type": "string", "enum": ["live", "demo"] },
+        "generatedTimestamp": { "type": "string", "format": "date-time" },
+        "reportFormat": { "type": "string", "maxLength": 32 },
+        "overallRisk": { "type": "string", "enum": ["Critical", "High", "Medium", "Low", "Minimal"] },
+        "summary": { "type": "string", "maxLength": 4000 }
+      },
+      "required": ["reportId", "scanId", "uid", "generatedTimestamp", "reportFormat", "summary"]
+    },
+    "SampleRecord": {
+      "title": "SampleRecord",
+      "description": "Synthetic educational cybersecurity sample record imported by the user",
+      "type": "object",
+      "properties": {
+        "recordId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "example": { "type": "string", "maxLength": 3000 },
+        "learningExplanation": { "type": "string", "maxLength": 3000 },
+        "recommendedSolution": { "type": "string", "maxLength": 3000 },
+        "isSynthetic": { "type": "boolean" },
+        "importedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordId", "uid", "category", "title", "description", "learningExplanation", "isSynthetic"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document (docId = 'main')"
+    },
+    "/users/{uid}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "User project summary records"
+    },
+    "/users/{uid}/scans/{scanId}": {
+      "schema": { "$ref": "#/entities/Scan" },
+      "description": "User scan records"
+    },
+    "/users/{uid}/scans/{scanId}/findings/{findingId}": {
+      "schema": { "$ref": "#/entities/Finding" },
+      "description": "Findings belonging to a user scan"
+    },
+    "/users/{uid}/scans/{scanId}/agentRuns/{agentId}": {
+      "schema": { "$ref": "#/entities/AgentRun" },
+      "description": "Agent execution records belonging to a user scan"
+    },
+    "/users/{uid}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ReportMetadata" },
+      "description": "Report metadata belonging to a user"
+    },
+    "/users/{uid}/sampleLibrary/{recordId}": {
+      "schema": { "$ref": "#/entities/SampleRecord" },
+      "description": "Imported synthetic educational records belonging to a user"
+    }
+  }
+}

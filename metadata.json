@@ -1,0 +1,6 @@
+{
+  "name": "CyberSage",
+  "description": "Find risks. Understand threats. Build safer code. AI-assisted multi-agent cybersecurity platform for source code, secrets, dependency, and risk analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

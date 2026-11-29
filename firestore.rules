@@ -1,0 +1,285 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Read-only connectivity check document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestampField(val) {
+      return val is timestamp || (val is string && val.size() >= 10 && val.size() <= 64);
+    }
+
+    // Validation Blueprints
+    function isValidProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt']) &&
+        data.uid == uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() <= 254 &&
+        isValidTimestampField(data.createdAt);
+    }
+
+    function isValidProject(data, uid, projectId) {
+      return data.keys().hasAll(['projectId', 'uid', 'name', 'lastScanId', 'lastScannedAt', 'scanCount', 'lastRiskLevel']) &&
+        data.keys().hasOnly(['projectId', 'uid', 'name', 'lastScanId', 'lastScannedAt', 'scanCount', 'lastRiskLevel']) &&
+        data.projectId == projectId &&
+        data.uid == uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+        isValidId(data.lastScanId) &&
+        isValidTimestampField(data.lastScannedAt) &&
+        data.scanCount is int && data.scanCount >= 1 && data.scanCount <= 100000 &&
+        data.lastRiskLevel in ['Critical', 'High', 'Medium', 'Low', 'Minimal'];
+    }
+
+    function isValidScan(data, uid, scanId) {
+      return data.keys().hasAll([
+          'scanId', 'uid', 'projectName', 'timestamp', 'sourceType',
+          'status', 'totalFindings', 'criticalCount', 'highCount',
+          'mediumCount', 'lowCount', 'overallRisk'
+        ]) &&
+        data.keys().hasOnly([
+          'scanId', 'uid', 'projectName', 'timestamp', 'sourceType',
+          'status', 'totalFindings', 'criticalCount', 'highCount',
+          'mediumCount', 'lowCount', 'overallRisk', 'fileCount',
+          'demoType', 'summary', 'createdAt'
+        ]) &&
+        data.scanId == scanId &&
+        data.uid == uid &&
+        data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 200 &&
+        isValidTimestampField(data.timestamp) &&
+        data.sourceType in ['live', 'demo'] &&
+        data.status in ['pending', 'running', 'completed', 'partial', 'failed'] &&
+        data.totalFindings is int && data.totalFindings >= 0 && data.totalFindings <= 50000 &&
+        data.criticalCount is int && data.criticalCount >= 0 && data.criticalCount <= 50000 &&
+        data.highCount is int && data.highCount >= 0 && data.highCount <= 50000 &&
+        data.mediumCount is int && data.mediumCount >= 0 && data.mediumCount <= 50000 &&
+        data.lowCount is int && data.lowCount >= 0 && data.lowCount <= 50000 &&
+        data.overallRisk in ['Critical', 'High', 'Medium', 'Low', 'Minimal'] &&
+        (!('fileCount' in data) || (data.fileCount is int && data.fileCount >= 0 && data.fileCount <= 5000)) &&
+        (!('demoType' in data) || (data.demoType is string && data.demoType.size() <= 64)) &&
+        (!('summary' in data) || (data.summary is string && data.summary.size() <= 4000)) &&
+        (!('createdAt' in data) || isValidTimestampField(data.createdAt));
+    }
+
+    function isValidFinding(data, uid, scanId, findingId) {
+      return data.keys().hasAll([
+          'findingId', 'scanId', 'uid', 'ruleId', 'name', 'severity',
+          'category', 'filePath', 'lineNumber', 'explanation', 'impact',
+          'confidence', 'remediation', 'verificationStatus'
+        ]) &&
+        data.keys().hasOnly([
+          'findingId', 'scanId', 'uid', 'ruleId', 'name', 'severity',
+          'category', 'filePath', 'lineNumber', 'explanation', 'impact',
+          'confidence', 'remediation', 'saferExample', 'whyFixWorks',
+          'verificationStatus', 'evidence', 'advisoryRef', 'packageName',
+          'packageVersion', 'dependencyStatus'
+        ]) &&
+        data.findingId == findingId &&
+        data.scanId == scanId &&
+        data.uid == uid &&
+        data.ruleId is string && data.ruleId.size() >= 1 && data.ruleId.size() <= 80 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+        data.severity in ['Critical', 'High', 'Medium', 'Low'] &&
+        data.category in ['Code Analysis', 'Data Protection', 'Dependency Analysis'] &&
+        data.filePath is string && data.filePath.size() >= 1 && data.filePath.size() <= 500 &&
+        data.lineNumber is int && data.lineNumber >= 0 && data.lineNumber <= 1000000 &&
+        data.explanation is string && data.explanation.size() <= 3000 &&
+        data.impact is string && data.impact.size() <= 2000 &&
+        data.confidence in ['High', 'Medium', 'Low'] &&
+        data.remediation is string && data.remediation.size() <= 3000 &&
+        data.verificationStatus in ['Pending', 'Resolved', 'Unresolved', 'Not verified'] &&
+        (!('saferExample' in data) || (data.saferExample is string && data.saferExample.size() <= 3000)) &&
+        (!('whyFixWorks' in data) || (data.whyFixWorks is string && data.whyFixWorks.size() <= 2000)) &&
+        (!('evidence' in data) || (data.evidence is string && data.evidence.size() <= 1000)) &&
+        (!('advisoryRef' in data) || (data.advisoryRef is string && data.advisoryRef.size() <= 200)) &&
+        (!('packageName' in data) || (data.packageName is string && data.packageName.size() <= 200)) &&
+        (!('packageVersion' in data) || (data.packageVersion is string && data.packageVersion.size() <= 100)) &&
+        (!('dependencyStatus' in data) || (data.dependencyStatus is string && data.dependencyStatus.size() <= 64));
+    }
+
+    function isValidAgentRun(data, uid, scanId, agentId) {
+      return data.keys().hasAll(['agentId', 'scanId', 'uid', 'name', 'status', 'findingsCount']) &&
+        data.keys().hasOnly([
+          'agentId', 'scanId', 'uid', 'name', 'responsibility', 'status',
+          'startTimestamp', 'endTimestamp', 'findingsCount', 'inputSummary',
+          'outputSummary', 'errorDetails'
+        ]) &&
+        data.agentId == agentId &&
+        data.scanId == scanId &&
+        data.uid == uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.status in ['Pending', 'Running', 'Completed', 'Failed'] &&
+        data.findingsCount is int && data.findingsCount >= 0 && data.findingsCount <= 50000 &&
+        (!('responsibility' in data) || (data.responsibility is string && data.responsibility.size() <= 500)) &&
+        (!('startTimestamp' in data) || (data.startTimestamp is string && data.startTimestamp.size() <= 64)) &&
+        (!('endTimestamp' in data) || (data.endTimestamp is string && data.endTimestamp.size() <= 64)) &&
+        (!('inputSummary' in data) || (data.inputSummary is string && data.inputSummary.size() <= 1000)) &&
+        (!('outputSummary' in data) || (data.outputSummary is string && data.outputSummary.size() <= 1000)) &&
+        (!('errorDetails' in data) || (data.errorDetails is string && data.errorDetails.size() <= 1000));
+    }
+
+    function isValidReport(data, uid, reportId) {
+      return data.keys().hasAll(['reportId', 'scanId', 'uid', 'generatedTimestamp', 'reportFormat', 'summary']) &&
+        data.keys().hasOnly([
+          'reportId', 'scanId', 'uid', 'projectName', 'sourceType',
+          'generatedTimestamp', 'reportFormat', 'overallRisk', 'summary'
+        ]) &&
+        data.reportId == reportId &&
+        isValidId(data.scanId) &&
+        data.uid == uid &&
+        isValidTimestampField(data.generatedTimestamp) &&
+        data.reportFormat is string && data.reportFormat.size() <= 32 &&
+        data.summary is string && data.summary.size() <= 4000 &&
+        (!('projectName' in data) || (data.projectName is string && data.projectName.size() <= 200)) &&
+        (!('sourceType' in data) || data.sourceType in ['live', 'demo']) &&
+        (!('overallRisk' in data) || data.overallRisk in ['Critical', 'High', 'Medium', 'Low', 'Minimal']);
+    }
+
+    function isValidSampleRecord(data, uid, recordId) {
+      return data.keys().hasAll(['recordId', 'uid', 'category', 'title', 'description', 'learningExplanation', 'isSynthetic']) &&
+        data.keys().hasOnly([
+          'recordId', 'uid', 'category', 'title', 'description', 'example',
+          'learningExplanation', 'recommendedSolution', 'isSynthetic', 'importedAt'
+        ]) &&
+        data.recordId == recordId &&
+        data.uid == uid &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 64 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.description is string && data.description.size() <= 2000 &&
+        data.learningExplanation is string && data.learningExplanation.size() <= 3000 &&
+        data.isSynthetic == true &&
+        (!('example' in data) || (data.example is string && data.example.size() <= 3000)) &&
+        (!('recommendedSolution' in data) || (data.recommendedSolution is string && data.recommendedSolution.size() <= 3000)) &&
+        (!('importedAt' in data) || isValidTimestampField(data.importedAt));
+    }
+
+    match /users/{uid} {
+      // User profile
+      match /profile/{docId} {
+        allow get: if isOwner(uid) && docId == 'main';
+        allow list: if false;
+        allow create: if isOwner(uid) && docId == 'main' && isValidProfile(incoming(), uid);
+        allow update: if isOwner(uid) && docId == 'main' && isValidProfile(incoming(), uid) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email']);
+        allow delete: if isOwner(uid) && docId == 'main';
+      }
+
+      // User projects
+      match /projects/{projectId} {
+        allow get: if isOwner(uid) && isValidId(projectId);
+        allow list: if isOwner(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(projectId) && isValidProject(incoming(), uid, projectId);
+        allow update: if isOwner(uid) && isValidId(projectId) && isValidProject(incoming(), uid, projectId) &&
+          incoming().uid == existing().uid &&
+          incoming().projectId == existing().projectId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['lastScanId', 'lastScannedAt', 'scanCount', 'lastRiskLevel', 'name']);
+        allow delete: if isOwner(uid) && isValidId(projectId);
+      }
+
+      // User scans
+      match /scans/{scanId} {
+        allow get: if isOwner(uid) && isValidId(scanId);
+        allow list: if isOwner(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(scanId) && isValidScan(incoming(), uid, scanId);
+        allow update: if isOwner(uid) && isValidId(scanId) && isValidScan(incoming(), uid, scanId) &&
+          incoming().uid == existing().uid &&
+          incoming().scanId == existing().scanId &&
+          incoming().sourceType == existing().sourceType &&
+          incoming().timestamp == existing().timestamp &&
+          !(existing().status in ['completed', 'failed']) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'totalFindings', 'criticalCount', 'highCount',
+            'mediumCount', 'lowCount', 'overallRisk', 'summary', 'fileCount'
+          ]);
+        allow delete: if isOwner(uid) && isValidId(scanId);
+
+        // Findings subcollection
+        match /findings/{findingId} {
+          allow get: if isOwner(uid) && isValidId(scanId) && isValidId(findingId);
+          allow list: if isOwner(uid) && isValidId(scanId) && resource.data.uid == request.auth.uid;
+          allow create: if isOwner(uid) && isValidId(scanId) && isValidId(findingId) &&
+            isValidFinding(incoming(), uid, scanId, findingId) &&
+            (exists(/databases/$(database)/documents/users/$(uid)/scans/$(scanId)) ||
+             existsAfter(/databases/$(database)/documents/users/$(uid)/scans/$(scanId)));
+          allow update: if isOwner(uid) && isValidId(scanId) && isValidId(findingId) &&
+            isValidFinding(incoming(), uid, scanId, findingId) &&
+            incoming().uid == existing().uid &&
+            incoming().scanId == existing().scanId &&
+            incoming().findingId == existing().findingId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus']);
+          allow delete: if isOwner(uid) && isValidId(scanId) && isValidId(findingId);
+        }
+
+        // Agent runs subcollection
+        match /agentRuns/{agentId} {
+          allow get: if isOwner(uid) && isValidId(scanId) && isValidId(agentId);
+          allow list: if isOwner(uid) && isValidId(scanId) && resource.data.uid == request.auth.uid;
+          allow create: if isOwner(uid) && isValidId(scanId) && isValidId(agentId) &&
+            isValidAgentRun(incoming(), uid, scanId, agentId) &&
+            (exists(/databases/$(database)/documents/users/$(uid)/scans/$(scanId)) ||
+             existsAfter(/databases/$(database)/documents/users/$(uid)/scans/$(scanId)));
+          allow update: if isOwner(uid) && isValidId(scanId) && isValidId(agentId) &&
+            isValidAgentRun(incoming(), uid, scanId, agentId) &&
+            incoming().uid == existing().uid &&
+            incoming().scanId == existing().scanId &&
+            incoming().agentId == existing().agentId &&
+            !(existing().status in ['Completed', 'Failed']) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'endTimestamp', 'findingsCount', 'outputSummary', 'errorDetails']);
+          allow delete: if isOwner(uid) && isValidId(scanId) && isValidId(agentId);
+        }
+      }
+
+      // Report metadata
+      match /reports/{reportId} {
+        allow get: if isOwner(uid) && isValidId(reportId);
+        allow list: if isOwner(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(reportId) && isValidReport(incoming(), uid, reportId);
+        allow update: if false;
+        allow delete: if isOwner(uid) && isValidId(reportId);
+      }
+
+      // Imported educational sample library
+      match /sampleLibrary/{recordId} {
+        allow get: if isOwner(uid) && isValidId(recordId);
+        allow list: if isOwner(uid) && resource.data.uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(recordId) && isValidSampleRecord(incoming(), uid, recordId);
+        allow update: if isOwner(uid) && isValidId(recordId) && isValidSampleRecord(incoming(), uid, recordId) &&
+          incoming().uid == existing().uid &&
+          incoming().recordId == existing().recordId &&
+          incoming().isSynthetic == true &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['importedAt']);
+        allow delete: if isOwner(uid) && isValidId(recordId);
+      }
+    }
+  }
+}
