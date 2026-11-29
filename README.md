@@ -107,21 +107,6 @@ The build command is intentionally documented as `npm install` for the current d
 
 After deployment, add the Render hostname to Firebase Authentication's **Authorized domains** list.
 
-## Hackathon demo walkthrough
-
-Use the built-in **Demo Mode / Sample Library** for a safe, repeatable demonstration. A suggested three-minute flow:
-
-1. **0:00–0:25 | The problem:** Explain that security issues can hide in source code, configuration files and dependencies.
-2. **0:25–0:50 | Upload:** Start a built-in demo scan or upload a deliberately vulnerable training project. Do not use real production code or real credentials.
-3. **0:50–1:35 | Agent Monitoring:** Show Agents 1–3 inspecting the archive, then Agent 4 prioritizing results and Agent 5 preparing remediation guidance.
-4. **1:35–2:20 | Findings:** Open representative findings, show file paths, evidence, severity and recommended fixes. Emphasize that detected secrets are masked.
-5. **2:20–2:45 | Verification:** Explain how an updated ZIP can be scanned again to check whether a finding remains.
-6. **2:45–3:00 | Resilience:** Show that deterministic findings and reports remain available even if the optional Gemini explanation service is temporarily unavailable.
-
-### Demo safety
-
-Only use synthetic training examples and fake credentials. Never upload real API keys, private keys, customer data or production secrets during a public demonstration. Do not execute intentionally vulnerable code.
-
 ## Screenshots
 
 Add current screenshots of the live Dashboard, Agent Monitoring and Vulnerability Findings pages here before presenting the repository publicly. Capture them from the deployed application and ensure that email addresses, user IDs, tokens, project secrets and other private data are not visible.
