@@ -93,7 +93,6 @@ const resolvedConfig = resolveFirebaseConfig();
 export const firebaseConfigured = Boolean(resolvedConfig);
 export const isUsingCustomEnvConfig = envOverrideActive;
 export const activeFirebaseProjectId = resolvedConfig?.projectId || null;
-export const activeFirebaseAuthDomain = resolvedConfig?.authDomain || null;
 export const activeFirestoreDatabaseId = resolvedConfig?.firestoreDatabaseId || '(default)';
 
 export type FirestoreConnectionReason =

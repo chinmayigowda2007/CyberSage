@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { AlertCircle, ArrowRight, Check, CheckCircle2, Copy, Lock, Mail, Moon, Sun, User } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, Lock, Mail, Moon, Sun, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { activeFirebaseAuthDomain, activeFirebaseProjectId } from '../services/firebaseClient';
 import { BrandLogo } from './BrandLogo';
 
 type AuthMode = 'login' | 'register' | 'reset';
@@ -22,28 +21,6 @@ export function AuthGate({ onClose, isModal = false }: AuthGateProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const [copiedDiag, setCopiedDiag] = useState(false);
-
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
-  const authDomain = activeFirebaseAuthDomain || 'Not configured';
-  const projectId = activeFirebaseProjectId || 'Not configured';
-
-  const handleCopyDiagnostics = async () => {
-    const text = [
-      `window.location.origin: ${origin}`,
-      `window.location.hostname: ${hostname}`,
-      `Firebase authDomain: ${authDomain}`,
-      `Firebase projectId: ${projectId}`,
-    ].join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedDiag(true);
-      setTimeout(() => setCopiedDiag(false), 1800);
-    } catch {
-      // ignore clipboard error
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -272,50 +249,6 @@ export function AuthGate({ onClose, isModal = false }: AuthGateProps) {
         <p className="text-xs text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
           Guest Demo Mode lets you explore the dashboard, download sample ZIPs, and run built-in demo scans. Sign in to upload your own code and save scan history to Firestore.
         </p>
-
-        {/* Temporary Browser & Firebase Domain Diagnostics */}
-        <div className="p-3 rounded-lg border border-[#E2E8F0] dark:border-[#333B49] bg-[#F8FAFC] dark:bg-[#111318] space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#475569] dark:text-[#CBD5E1]">
-              Diagnostic Info (Temporary)
-            </span>
-            <button
-              type="button"
-              onClick={handleCopyDiagnostics}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium border border-[#E2E8F0] dark:border-[#333B49] bg-[#FFFFFF] dark:bg-[#171B23] text-[#0F172A] dark:text-[#F8FAFC] hover:bg-[#F1F5F9] dark:hover:bg-[#202631]"
-            >
-              {copiedDiag ? (
-                <>
-                  <Check className="w-3 h-3 text-[#059669] dark:text-[#34D399]" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3 h-3" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
-          </div>
-          <dl className="space-y-1 text-[11px] font-mono text-[#0F172A] dark:text-[#F8FAFC] select-all">
-            <div className="break-all">
-              <dt className="inline text-[#475569] dark:text-[#CBD5E1]">window.location.origin: </dt>
-              <dd className="inline">{origin}</dd>
-            </div>
-            <div className="break-all">
-              <dt className="inline text-[#475569] dark:text-[#CBD5E1]">window.location.hostname: </dt>
-              <dd className="inline">{hostname}</dd>
-            </div>
-            <div className="break-all">
-              <dt className="inline text-[#475569] dark:text-[#CBD5E1]">Firebase authDomain: </dt>
-              <dd className="inline">{authDomain}</dd>
-            </div>
-            <div className="break-all">
-              <dt className="inline text-[#475569] dark:text-[#CBD5E1]">Firebase projectId: </dt>
-              <dd className="inline">{projectId}</dd>
-            </div>
-          </dl>
-        </div>
       </div>
     </div>
   );
