@@ -2,7 +2,7 @@
 
 **Find risks. Understand threats. Build safer code.**
 
-CyberSage is an AI-assisted multi-agent cybersecurity platform built for the Build2036 hackathon (*Applied AI & Agentic Intelligence*). It analyzes source code archives, masks leaked secrets, checks dependencies against the live public OSV vulnerability database (`https://api.osv.dev/`), prioritizes risks deterministically, and verifies security fixes against updated ZIP uploads.
+CyberSage is an AI-assisted multi-agent cybersecurity platform built using Applied AI & Agentic Intelligence. It analyzes source code archives, masks leaked secrets, checks dependencies against the live public OSV vulnerability database (`https://api.osv.dev/`), prioritizes risks deterministically, and verifies security fixes against updated ZIP uploads.
 
 ---
 
